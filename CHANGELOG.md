@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [DOC] ohpm `@jlj/kmp-draco-native@0.2.0` 审核通过并已发布；渠道表与接入说明同步为「已发」
+
 ## 0.2.0 — 2026-11-20
 
 - [ADD] Kotlin `commonTest`：`DecodedMesh` 查询 API（`attributeByUniqueId` / `named` / positions·可选属性访问器）；`./gradlew :kmp-draco:testDebugUnitTest`
@@ -17,7 +19,7 @@
 | mavenLocal | `io.github.sofarnobug:kmp-draco:0.2.0` | **可用**（`./publish-maven.sh local`） |
 | Maven Central | 同上 | **已发**（2026-11-20） |
 | CocoaPods | `KmpDracoNative` `0.2.0` | **trunk 已收**（CDN / `pod search` 可能滞后） |
-| ohpm | `@jlj/kmp-draco-native@0.2.0` | **已提交审核**（公开源 404 属正常，待过审） |
+| ohpm | `@jlj/kmp-draco-native@0.2.0` | **已发**（审核通过） |
 | npm | `@sofarnobug/kmp-draco-native@0.2.0` | **已发** |
 | GitHub Release | [0.2.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.2.0) | **已建** |
 

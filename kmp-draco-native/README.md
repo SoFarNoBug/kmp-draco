@@ -33,7 +33,7 @@ cargo test   # tokyo + C ABI roundtrip
 | 渠 | 坐标 | 状态 |
 |---|---|---|
 | CocoaPods | 仓根 `KmpDracoNative.podspec` → `KmpDracoNative` `0.2.0` | trunk 已收 |
-| ohpm | [`ohpm/`](ohpm/) → `@jlj/kmp-draco-native@0.2.0` | 审核中 |
+| ohpm | [`ohpm/`](ohpm/) → `@jlj/kmp-draco-native@0.2.0` | **已发** |
 | npm | [`npm/`](npm/) → `@sofarnobug/kmp-draco-native@0.2.0` | 已发 |
 
 发版步骤见仓根 [CONTRIBUTING.md](../CONTRIBUTING.md)；总表见 [CHANGELOG.md](../CHANGELOG.md)。

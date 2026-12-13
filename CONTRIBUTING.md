@@ -73,7 +73,7 @@ cd kmp-draco-native/ohpm
 ```
 
 口令经 hideable 读取时，**整段 `send "pass\r"` 会因控制字符 `\p{Cc}` 被拒**；脚本用 `_publish.expect` **逐字符**喂入口令。  
-**0.2.0 已提交审核**（过审前 `ohpm info` 可能 404）。
+**0.2.0 已发**（审核通过；`ohpm install @jlj/kmp-draco-native@0.2.0`）。
 
 ### iOS CocoaPods
 
