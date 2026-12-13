@@ -1,9 +1,10 @@
 [package]
 name = "kmp_draco_native"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "kmp-draco native: Draco bitstream decode (draco-core)"
 license = "Apache-2.0"
+repository = "https://github.com/SoFarNoBug/kmp-draco"
 publish = false
 rust-version = "1.88"
 
@@ -12,7 +13,15 @@ crate-type = ["cdylib", "rlib", "staticlib"]
 name = "kmp_draco_native"
 
 [dependencies]
-draco-core = { version = "2.3.3", default-features = false, features = ["decoder", "edgebreaker_valence_decode", "legacy_bitstream_decode"] }
+draco-core = { version = "2.6.0", default-features = false, features = ["decoder", "point_cloud_decode", "edgebreaker_valence_decode", "legacy_bitstream_decode"] }
+
+# Fixture generation only (`cargo run --example gen_tiny_pc --features gen-fixtures`).
+[features]
+gen-fixtures = ["draco-core/encoder"]
+
+[[example]]
+name = "gen_tiny_pc"
+required-features = ["gen-fixtures"]
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"

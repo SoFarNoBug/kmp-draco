@@ -93,26 +93,36 @@ DecodedMesh（分属性 + indices）
 
 | 成员 | 说明 |
 |---|---|
-| `fun decode(bytes: ByteArray): DecodedMesh` | 同步解码。失败抛 `DracoDecodeException` |
+| `fun decode(bytes: ByteArray): DecodedMesh` | 仅 triangle mesh；默认 float。失败抛 `DracoDecodeException` |
+| `fun decode(bytes, options: DecodeOptions): DecodedMesh` | 同上，可按 AttrType skip 反量化 |
+| `fun decodePointCloud(bytes: ByteArray): DecodedPointCloud` | 仅 point cloud；无 indices |
+| `fun decodePointCloud(bytes, options): DecodedPointCloud` | 同上 + options |
 
-### `DecodedMesh`
+种类喂反（mesh API 收到点云字节，或反向）→ 抛错。见 ADR 0003。
 
-| 成员 | 说明 |
-|---|---|
-| `numPoints: Int` | 顶点数 |
-| `indices: IntArray` | 三角索引 |
-| `attributes: Array<DecodedAttribute>` | 分属性列表 |
-| `attributeByUniqueId(uniqueId: Int)` | 按 Draco uniqueId 查找（对齐 `KHR_draco` 映射） |
-| `named(attrType: Int)` | 按 `AttrType` 取**首个** |
-| `positions` | POSITION 的 `values`；缺失则抛 |
-| `normals` / `texCoords` / `colors` | 有则返回；无则空 `FloatArray` |
+### `DecodeOptions`
+
+按 `AttrType` 勾选 skip transform（调用 `set_skip_attribute_transform`）。默认全不 skip → 与 0.2 一致。
+
+### `DecodedMesh` / `DecodedPointCloud`
+
+| 成员 | Mesh | PointCloud |
+|---|---|---|
+| `numPoints` | 有 | 有 |
+| `indices` | 有 | **无** |
+| `attributes` | 有 | 有 |
+| `metadata` | 可选 KV | 可选 KV |
+| `attributeByUniqueId` / `named` / `positions`… | 有 | 有（无 indices 相关） |
 
 ### `DecodedAttribute`
 
 | 成员 | 说明 |
 |---|---|
-| `uniqueId` / `attrType` / `numComponents` | 元数据 |
-| `values: FloatArray` | 展开后的浮点缓冲（长度 ≈ `numPoints * numComponents`） |
+| `uniqueId` / `attrType` / `numComponents` / `dataType` | 元数据（`dataType` 对齐 Draco DataType 码） |
+| `values: FloatArray` | 默认路径浮点缓冲；skip 时可能为空 |
+| `rawValues: IntArray` | skip 时整数缓冲；默认路径为空 |
+| `transform` | skip 且有 transform 时：type / bits / min / range |
+| `metadata` | 该 uniqueId 的可选 KV |
 
 ### `DecodedMesh.AttrType`
 
@@ -120,7 +130,7 @@ DecodedMesh（分属性 + indices）
 
 ### `DracoDecodeException`
 
-空缓冲、非 mesh、无 POSITION、H5 wasm 未加载等显式失败。
+空缓冲、种类不符、无 POSITION、H5 wasm 未加载等显式失败。
 
 ### 示例
 
@@ -128,6 +138,10 @@ DecodedMesh（分属性 + indices）
 val mesh = Draco.decode(dracoBytes)
 val pos = mesh.positions
 val nrm = mesh.attributeByUniqueId(1) // 用 extension 里的 uniqueId
+
+val cloud = Draco.decodePointCloud(pcBytes)
+val opts = DecodeOptions(skipTransformAttrTypes = intArrayOf(DecodedMesh.AttrType.POSITION))
+val rawMesh = Draco.decode(dracoBytes, opts)
 ```
 
 ### H5 加载顺序
@@ -157,4 +171,4 @@ val nrm = mesh.attributeByUniqueId(1) // 用 extension 里的 uniqueId
 | [`kmp-draco/`](../kmp-draco/) | Kotlin 模块 |
 | [`kmp-draco-native/`](../kmp-draco-native/) | Rust + 四脚本 + `dist/` |
 | [`ohosInclude/`](../ohosInclude/) | Ohos KBA composite |
-| [ADR 0001](adr/0001-independent-rust-bitstream-android.md) / [0002](adr/0002-ios-ohos-wasm-decode.md) | 决策 |
+| [ADR 0001](adr/0001-independent-rust-bitstream-android.md) / [0002](adr/0002-ios-ohos-wasm-decode.md) / [0003](adr/0003-decoder-parity-point-cloud-options.md) | 决策 |

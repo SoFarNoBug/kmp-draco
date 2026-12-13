@@ -7,13 +7,14 @@ Kotlin Multiplatform 的 **Draco bitstream** 解码原语：业务侧同一套 K
 
 你可以用它：
 
-- 把 `KHR_draco_mesh_compression` 的 bufferView 字节（或裸 `.drc`）解成 POSITION / NORMAL / UV / COLOR + indices
+- 把 `KHR_draco_mesh_compression` 的 bufferView 字节（或裸 mesh `.drc`）解成 POSITION / NORMAL / UV / COLOR + indices
+- 解 point cloud `.drc` 为分属性数组（无 indices；`decodePointCloud`）
 - 在自己的网格管线里按 `uniqueId` 对齐 extension 属性映射
 
 | | |
 |---|---|
-| Maven | `io.github.sofarnobug:kmp-draco:0.2.0`（**Central 已发**） |
-| Native | Android `.so`（AAR）· CocoaPods `KmpDracoNative` `0.2.0`（**trunk 已收**）· ohpm `@jlj/kmp-draco-native@0.2.0`（**已发**）· npm `@sofarnobug/kmp-draco-native@0.2.0`（**已发**） |
+| Maven | `io.github.sofarnobug:kmp-draco`（**已发 0.2.0**；**0.3.0 开发中 / 渠道未发**） |
+| Native | Android `.so`（AAR）· CocoaPods `KmpDracoNative` · ohpm `@jlj/kmp-draco-native` · npm `@sofarnobug/kmp-draco-native`（**0.2.0 已发**；**0.3.0 另单**） |
 | 语言 | Kotlin Multiplatform 脸 + Rust / `draco-core` |
 | License | Apache-2.0（对齐 `draco-core`） |
 
@@ -46,14 +47,13 @@ kmp_draco_native（Rust + draco-core decoder）
 
 | 场景 | 状态 | 说明 |
 |---|---|---|
-| Triangle mesh bitstream → 分属性 `FloatArray` + indices | **已有** | `Draco.decode` |
-| `KHR_draco` uniqueId 属性查找 | **已有** | `DecodedMesh.attributeByUniqueId` |
-| Android arm64 | **已有** | Tokyo fixture + instrumented test |
-| iOS arm64 device+sim | **已有（本地）** | xcframework + cinterop；App 须链框架 |
-| Ohos arm64 | **已有（本地）** | `.so` + `ohosInclude`；App 须放 libs |
-| H5 wasm | **已有（本地）** | `window.__kmpDraco`；宿主先 init wasm |
-| Pod / ohpm / npm 上架 | **0.2.0** | 见 CHANGELOG 渠道表 |
-| Point cloud / encode / 交错 VBO / 解析 glTF | **非目标** | ADR 0001 |
+| Triangle mesh bitstream → 分属性 + indices | **已有** | `Draco.decode`（默认 float） |
+| Point cloud bitstream → 分属性（无 indices） | **0.3.0** | `Draco.decodePointCloud`（ADR 0003） |
+| `DecodeOptions` skip 反量化 / metadata | **0.3.0** | 可选；无参行为同 0.2 |
+| `KHR_draco` uniqueId 属性查找 | **已有** | `attributeByUniqueId` |
+| Android / iOS / Ohos / H5 decode | **已有** | 见 guide；0.3 须重编 native（ABI 2） |
+| Pod / ohpm / npm / Central | **0.2.0 已发** | **0.3.0 渠道另单** |
+| encode / 交错 VBO / 解析 glTF | **非目标** | ADR 0001 / 0003 |
 
 ---
 
@@ -61,6 +61,7 @@ kmp_draco_native（Rust + draco-core decoder）
 
 ```kotlin
 dependencies {
+    // 稳定渠道仍为 0.2.0；0.3.0 合入后改坐标并重链 native
     implementation("io.github.sofarnobug:kmp-draco:0.2.0")
 }
 ```
@@ -68,6 +69,7 @@ dependencies {
 ```kotlin
 val mesh = Draco.decode(dracoBytes)
 val pos = mesh.positions
+// 0.3+：val cloud = Draco.decodePointCloud(pcBytes)
 ```
 
 **各端还须带 native**（步骤与避坑 → [docs/guide.md](docs/guide.md)）：

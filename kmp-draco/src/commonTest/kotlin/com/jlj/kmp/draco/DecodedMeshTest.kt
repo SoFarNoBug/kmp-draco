@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 /**
  * @CreateDate: 2026/11/20
  * @Author: jlj
- * @Description: DecodedMesh 纯 Kotlin 查询 API（不碰 native decode）。
+ * @Description: DecodedMesh / DecodeOptions 纯 Kotlin 查询 API（不碰 native decode）。
  */
 class DecodedMeshTest {
 
@@ -87,5 +87,48 @@ class DecodedMeshTest {
         assertEquals(3, DecodedMesh.AttrType.TEX_COORD)
         assertEquals(4, DecodedMesh.AttrType.GENERIC)
         assertTrue(mesh().indices.isNotEmpty())
+    }
+
+    @Test
+    fun decodeOptions_skipAttrMask() {
+        assertEquals(0, DecodeOptions.DEFAULT.skipAttrMask())
+        assertEquals(
+            1 or (1 shl 3),
+            DecodeOptions(
+                skipTransformAttrTypes = intArrayOf(
+                    DecodedMesh.AttrType.POSITION,
+                    DecodedMesh.AttrType.TEX_COORD,
+                ),
+            ).skipAttrMask(),
+        )
+    }
+
+    @Test
+    fun pointCloud_positions() {
+        val pos = attr(0, DecodedMesh.AttrType.POSITION, floatArrayOf(0f, 0f, 0f, 1f, 0f, 0f))
+        val cloud = DecodedPointCloud(numPoints = 2, attributes = arrayOf(pos))
+        assertContentEquals(pos.values, cloud.positions)
+        assertNull(cloud.attributeByUniqueId(99))
+    }
+
+    @Test
+    fun fromNative_buildsTransform() {
+        val a = DecodedAttribute.fromNative(
+            uniqueId = 1,
+            attrType = 0,
+            numComponents = 3,
+            values = floatArrayOf(),
+            dataType = DecodedAttribute.DataType.UINT32,
+            rawValues = intArrayOf(1, 2, 3),
+            transformType = 1,
+            quantizationBits = 14,
+            minValues = floatArrayOf(0f, 0f, 0f),
+            range = 1f,
+            metadata = arrayOf(DracoMetadataEntry("k", "v")),
+        )
+        assertEquals(1, a.transform?.transformType)
+        assertEquals(14, a.transform?.quantizationBits)
+        assertEquals(1, a.metadata.size)
+        assertEquals("k", a.metadata[0].key)
     }
 }

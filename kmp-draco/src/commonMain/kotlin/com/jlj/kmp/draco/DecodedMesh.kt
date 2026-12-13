@@ -3,14 +3,15 @@ package com.jlj.kmp.draco
 /**
  * @CreateDate: 2026/11/18
  * @Author: jlj
- * @Description: 一次成功 decode 的分属性结果（非交错）。
+ * @Description: 一次成功 mesh decode 的分属性结果（非交错）。
  */
 class DecodedMesh(
     val numPoints: Int,
     val indices: IntArray,
     val attributes: Array<DecodedAttribute>,
+    val metadata: Array<DracoMetadataEntry> = emptyArray(),
 ) {
-    /** GeometryAttributeType codes mirrored from Rust. */
+    /** GeometryAttributeType codes mirrored from Draco. */
     object AttrType {
         const val POSITION: Int = 0
         const val NORMAL: Int = 1
@@ -29,6 +30,9 @@ class DecodedMesh(
         get() {
             val a = named(AttrType.POSITION)
                 ?: throw DracoDecodeException("DecodedMesh missing POSITION")
+            if (a.values.isEmpty() && a.rawValues.isNotEmpty()) {
+                throw DracoDecodeException("POSITION is raw/integer; use rawValues or decode without skip")
+            }
             return a.values
         }
 
@@ -56,4 +60,62 @@ class DecodedAttribute(
     val attrType: Int,
     val numComponents: Int,
     val values: FloatArray,
-)
+    val dataType: Int = DataType.FLOAT32,
+    val rawValues: IntArray = intArrayOf(),
+    val transform: AttributeTransform? = null,
+    val metadata: Array<DracoMetadataEntry> = emptyArray(),
+) {
+    /** Draco DataType codes. */
+    object DataType {
+        const val INVALID: Int = 0
+        const val INT8: Int = 1
+        const val UINT8: Int = 2
+        const val INT16: Int = 3
+        const val UINT16: Int = 4
+        const val INT32: Int = 5
+        const val UINT32: Int = 6
+        const val INT64: Int = 7
+        const val UINT64: Int = 8
+        const val FLOAT32: Int = 9
+        const val FLOAT64: Int = 10
+        const val BOOL: Int = 11
+    }
+
+    companion object {
+        /** JNI / bridge factory（含 transform 字段打平）。 */
+        fun fromNative(
+            uniqueId: Int,
+            attrType: Int,
+            numComponents: Int,
+            values: FloatArray,
+            dataType: Int,
+            rawValues: IntArray,
+            transformType: Int,
+            quantizationBits: Int,
+            minValues: FloatArray,
+            range: Float,
+            metadata: Array<DracoMetadataEntry>,
+        ): DecodedAttribute {
+            val transform = if (transformType < 0) {
+                null
+            } else {
+                AttributeTransform(
+                    transformType = transformType,
+                    quantizationBits = quantizationBits,
+                    minValues = minValues,
+                    range = range,
+                )
+            }
+            return DecodedAttribute(
+                uniqueId = uniqueId,
+                attrType = attrType,
+                numComponents = numComponents,
+                values = values,
+                dataType = dataType,
+                rawValues = rawValues,
+                transform = transform,
+                metadata = metadata,
+            )
+        }
+    }
+}

@@ -5,18 +5,19 @@
 
 ## 设计要点
 
-- **输入**：压缩几何比特流（`KHR_draco` bufferView 或裸 `.drc`）
-- **输出**：分属性 `FloatArray` + indices（非交错、非 GPU buffer）
-- **失败**：`DracoDecodeException`；禁止静默空网格
-- **调度**：`Draco.decode` 同步；线程由调用方负责
-- **链接**：Kotlin 脸不替你链 native；App 按端带产物
+- **输入**：压缩几何比特流（mesh / point cloud `.drc` 或 `KHR_draco` bufferView）
+- **输出**：分属性缓冲（mesh 含 indices；点云无 indices）；默认 float，可选 skip 反量化
+- **失败**：`DracoDecodeException`；种类喂反 fail-loud
+- **调度**：同步；线程由调用方负责
+- **链接**：Kotlin 脸不替你链 native；App 按端带产物（ABI 2）
 
 ## 公开面
 
 | 类型 | 职责 |
 |---|---|
-| `object Draco` | `decode(ByteArray): DecodedMesh` |
-| `DecodedMesh` / `DecodedAttribute` | 分属性结果与查询 |
+| `object Draco` | `decode` / `decodePointCloud`（+ `DecodeOptions`） |
+| `DecodedMesh` / `DecodedPointCloud` / `DecodedAttribute` | 分属性结果与查询 |
+| `DecodeOptions` / `AttributeTransform` / metadata | 可选 skip 与 KV |
 | `DracoDecodeException` | 显式失败 |
 
 ## 源码集
