@@ -4,7 +4,7 @@
 
 - 产品：**kmp-draco**（Draco **bitstream** 解码；Kotlin + Rust `draco-core`）
 - 身份：**ADR 0001**（M0 Android）· **ADR 0002**（M1 iOS/Ohos/Wasm）· **ADR 0003**（decoder 半边 / 点云 / DecodeOptions）
-- Maven：`io.github.sofarnobug:kmp-draco`（**0.2.0** Central 已发；**0.3.0** tag 已打 / Central 待推）；包 `com.jlj.kmp.draco`
+- Maven：`io.github.sofarnobug:kmp-draco`（**0.2.0 / 0.3.0** Central 已发）；包 `com.jlj.kmp.draco`
 - Native：CocoaPods `KmpDracoNative` · ohpm `@jlj/kmp-draco-native` · npm `@sofarnobug/kmp-draco-native`
 - 桥：Android JNI · iOS/Ohos C ABI · H5 wasm-bindgen
 - 渠道 SoT：[CHANGELOG.md](CHANGELOG.md)；发版：[CONTRIBUTING.md](CONTRIBUTING.md)

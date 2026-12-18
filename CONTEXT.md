@@ -50,6 +50,6 @@ _Avoid_：强制 Android 改走 C；把 Present/Session 塞进本库
 
 ## 当前状态
 
-- **0.3.0**（tag `0.3.0`）：点云入口 + `DecodeOptions` + metadata + `draco-core` 2.6；C ABI 2；npm 已发、ohpm 审核中；Central 待推；CocoaPods Trunk 只读
+- **0.3.0**（tag `0.3.0`）：点云入口 + `DecodeOptions` + metadata + `draco-core` 2.6；C ABI 2；Central / npm 已发；ohpm 审核中；CocoaPods Trunk 只读
 - **已发 0.2.0**（2026-11-20）：M0+M1 mesh decode + 远端分发（Central / Pod / ohpm / npm）
 - 渠道 SoT → [CHANGELOG.md](CHANGELOG.md)；发版步骤 → [CONTRIBUTING.md](CONTRIBUTING.md)
