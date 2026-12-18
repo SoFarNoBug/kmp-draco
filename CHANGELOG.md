@@ -2,24 +2,27 @@
 
 ## Unreleased
 
-## 0.3.0 — 2026-12-14（开发中；渠道未发）
+## 0.3.0 — 2026-12-18（产物就绪；渠道待推）
 
 - [ADD] `Draco.decodePointCloud` → `DecodedPointCloud`（无 indices）；mesh / 点云入口分家，种类喂反抛 `DracoDecodeException`（ADR 0003）
 - [ADD] `DecodeOptions`：按 `AttrType` 可选 skip 反量化 → 整数缓冲 + transform 参数；无参 `decode` 仍默认 float（同 0.2）
 - [ADD] 结果可选 metadata（geometry 级 + 按 uniqueId）；`DecodedAttribute.dataType` / transform
 - [ADD] 内核 `draco-core` **2.6** + `point_cloud_decode`；C ABI **`kmp_draco_abi_version() == 2`**
 - [FIX] skip 读整数失败 / 非整数 / 超出 i32 一律 `Err`（不再空缓冲当成功）；C 缓冲不再假 `'static`
-- [FIX] 入库 native：Android `jniLibs` so、wasm、Ohos `dist/ohos`+ohpm 已跟 ABI 2；**iOS xcframework 须 Mac `build-ios.sh`**（本机无 Xcode）
+- [FIX] 四端 native 重编入库：Android `jniLibs`、iOS xcframework、Ohos `dist/ohos`+ohpm、wasm+npm（ABI 2）
 - [DOC] `CONTEXT` 点云进语言；ADR 0003；guide / README 场景表
-- [DOC] ohpm `@jlj/kmp-draco-native@0.2.0` 审核通过并已发布（记入 0.2 渠道表）
+- [DOC] 渠道坐标抬至 0.3.0（podspec / ohpm / npm / `publish-maven.sh` 默认）
 
 ### 分发渠道
 
 | 渠道 | 坐标 / 包 | 状态 |
 |---|---|---|
-| mavenLocal | `io.github.sofarnobug:kmp-draco:0.3.0` | **开发中**（合入后 `./publish-maven.sh local`） |
-| Maven Central | 同上 | **未发**（另单） |
-| CocoaPods / ohpm / npm | native 0.3.0 | **未发**（另单） |
+| mavenLocal | `io.github.sofarnobug:kmp-draco:0.3.0` | **可发**（`./publish-maven.sh local`） |
+| Maven Central | 同上 | **待推**（需 Central + GPG 凭证） |
+| CocoaPods | `KmpDracoNative` `0.3.0` | **待推**（先合 main + tag `0.3.0`，再 `pod trunk push`） |
+| ohpm | `@jlj/kmp-draco-native@0.3.0` | **待推**（`ohpm/publish-ohos.sh`） |
+| npm | `@sofarnobug/kmp-draco-native@0.3.0` | **待推**（`npm publish`） |
+| GitHub Release | tag `0.3.0` | **待建** |
 
 ## 0.2.0 — 2026-11-20
 

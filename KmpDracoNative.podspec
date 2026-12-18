@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'KmpDracoNative'
-  s.version          = '0.2.0'
+  s.version          = '0.3.0'
   s.summary          = 'iOS native Draco bitstream decoder (xcframework)'
   s.description      = 'Vendored libkmp_draco_native for iOS. Use with Maven io.github.sofarnobug:kmp-draco for the Kotlin API.'
   s.homepage         = 'https://github.com/SoFarNoBug/kmp-draco'

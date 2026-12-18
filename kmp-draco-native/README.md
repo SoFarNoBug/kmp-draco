@@ -39,7 +39,7 @@ cargo test   # tokyo + tiny_pc + C ABI + 种类喂反
 | 渠 | 坐标 | 状态 |
 |---|---|---|
 | CocoaPods / ohpm / npm | native **0.2.0** | **已发** |
-| 同上 **0.3.0** | ABI 2 + 点云 | **未发**（另单） |
+| 同上 **0.3.0** | ABI 2 + 点云 | **产物就绪 / 渠道待推** |
 
 发版步骤见仓根 [CONTRIBUTING.md](../CONTRIBUTING.md)；总表见 [CHANGELOG.md](../CHANGELOG.md)。
 

@@ -1,7 +1,7 @@
 package com.jlj.kmp.draco
 
-import kmp.draco.native.cinterop.KmpDracoMesh
-import kmp.draco.native.cinterop.KmpDracoPointCloud
+import cnames.structs.KmpDracoMesh
+import cnames.structs.KmpDracoPointCloud
 import kmp.draco.native.cinterop.kmp_draco_attr_data_type
 import kmp.draco.native.cinterop.kmp_draco_attr_num_components
 import kmp.draco.native.cinterop.kmp_draco_attr_quantization_bits

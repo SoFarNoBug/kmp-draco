@@ -53,7 +53,8 @@ cd kmp-draco-native/dist/wasm
 
 ## 发布
 
-**0.2.0 渠道状态**见根 [CHANGELOG.md](CHANGELOG.md)。发版前先打 **同版本 git tag**（CocoaPods `s.source` 按 tag 拉仓）；xcframework / ohpm `src/main` / npm 产物须进 git。
+**渠道状态**见根 [CHANGELOG.md](CHANGELOG.md)。发版前先打 **同版本 git tag**（CocoaPods `s.source` 按 tag 拉仓）；xcframework / ohpm `src/main` / npm 产物须进 git。  
+**0.3.0**：四端 native 与坐标已抬齐；合 `main` + tag 后再推 Central / Pod / ohpm / npm。
 
 ### Maven Central
 

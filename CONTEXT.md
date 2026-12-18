@@ -50,6 +50,6 @@ _Avoid_：强制 Android 改走 C；把 Present/Session 塞进本库
 
 ## 当前状态
 
-- **开发中 0.3.0**（`feat/decoder-parity`）：点云入口 + `DecodeOptions` + metadata + `draco-core` 2.6；C ABI 2；**渠道未发**
+- **准备发版 0.3.0**（`feat/decoder-parity`）：点云入口 + `DecodeOptions` + metadata + `draco-core` 2.6；C ABI 2；四端 native 已重编；**渠道待推**
 - **已发 0.2.0**（2026-11-20）：M0+M1 mesh decode + 远端分发（Central / Pod / ohpm / npm）
 - 渠道 SoT → [CHANGELOG.md](CHANGELOG.md)；发版步骤 → [CONTRIBUTING.md](CONTRIBUTING.md)

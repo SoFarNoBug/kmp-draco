@@ -1,6 +1,6 @@
 {
   "name": "@jlj/kmp-draco-native",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "HarmonyOS 原生 Draco bitstream 解码库（.so）",
   "main": "index.ets",
   "author": {
