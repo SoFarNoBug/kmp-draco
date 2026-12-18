@@ -13,8 +13,8 @@ Kotlin Multiplatform 的 **Draco bitstream** 解码原语：业务侧同一套 K
 
 | | |
 |---|---|
-| Maven | `io.github.sofarnobug:kmp-draco`（**已发 0.2.0**；**0.3.0 产物就绪 / 渠道待推**） |
-| Native | Android `.so`（AAR）· CocoaPods `KmpDracoNative` · ohpm `@jlj/kmp-draco-native` · npm `@sofarnobug/kmp-draco-native`（**0.2.0 已发**；**0.3.0 待推**） |
+| Maven | `io.github.sofarnobug:kmp-draco`（**已发 0.2.0**；**0.3.0 mavenLocal 可用 / Central 待推**） |
+| Native | Android `.so`（AAR）· CocoaPods `KmpDracoNative@0.2.0`（Trunk 只读）· ohpm / npm **0.3.0**（npm 已发；ohpm 审核中） |
 | 语言 | Kotlin Multiplatform 脸 + Rust / `draco-core` |
 | License | Apache-2.0（对齐 `draco-core`） |
 
@@ -52,7 +52,7 @@ kmp_draco_native（Rust + draco-core decoder）
 | `DecodeOptions` skip 反量化 / metadata | **0.3.0** | 可选；无参行为同 0.2 |
 | `KHR_draco` uniqueId 属性查找 | **已有** | `attributeByUniqueId` |
 | Android / iOS / Ohos / H5 decode | **已有** | 见 guide；0.3 须重编 native（ABI 2） |
-| Pod / ohpm / npm / Central | **0.2.0 已发** | **0.3.0 产物就绪，渠道待推** |
+| Pod / ohpm / npm / Central | **0.2.0 已发** | **0.3.0：npm 已发 · ohpm 审核中 · Pod Trunk 只读 · Central 待推** |
 | encode / 交错 VBO / 解析 glTF | **非目标** | ADR 0001 / 0003 |
 
 ---

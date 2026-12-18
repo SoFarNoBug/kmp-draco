@@ -87,7 +87,7 @@ cd kmp-draco-native/ohpm
 pod trunk push KmpDracoNative.podspec --allow-warnings
 ```
 
-**0.2.0 已上 trunk**（`pod trunk info KmpDracoNative`）；CDN / `pod search` 可能滞后。trunk 偶发 internal error 后可能其实已入库；重推报 `duplicate entry` 即以 trunk API 为准。
+**0.2.0 已上 trunk**。**CocoaPods Trunk 自 2026-12-02 起只读**，不再接受新 Podspec（含 0.3.0）；新版请用 git tag + 仓内 xcframework，或后续 SPM。
 
 ### H5 npm
 

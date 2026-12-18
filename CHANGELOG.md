@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.3.0 — 2026-12-18（产物就绪；渠道待推）
+## 0.3.0 — 2026-12-18
 
 - [ADD] `Draco.decodePointCloud` → `DecodedPointCloud`（无 indices）；mesh / 点云入口分家，种类喂反抛 `DracoDecodeException`（ADR 0003）
 - [ADD] `DecodeOptions`：按 `AttrType` 可选 skip 反量化 → 整数缓冲 + transform 参数；无参 `decode` 仍默认 float（同 0.2）
@@ -17,12 +17,12 @@
 
 | 渠道 | 坐标 / 包 | 状态 |
 |---|---|---|
-| mavenLocal | `io.github.sofarnobug:kmp-draco:0.3.0` | **可发**（`./publish-maven.sh local`） |
-| Maven Central | 同上 | **待推**（需 Central + GPG 凭证） |
-| CocoaPods | `KmpDracoNative` `0.3.0` | **待推**（先合 main + tag `0.3.0`，再 `pod trunk push`） |
-| ohpm | `@jlj/kmp-draco-native@0.3.0` | **待推**（`ohpm/publish-ohos.sh`） |
-| npm | `@sofarnobug/kmp-draco-native@0.3.0` | **待推**（`npm publish`） |
-| GitHub Release | tag `0.3.0` | **待建** |
+| mavenLocal | `io.github.sofarnobug:kmp-draco:0.3.0` | **可用**（`./publish-maven.sh local`） |
+| Maven Central | 同上 | **待推**（需 `CENTRAL_*` + `GPG_KEY_PASSWORD`） |
+| CocoaPods | `KmpDracoNative` `0.3.0` | **Trunk 只读**（2026-12-02 起停收新版；用 git tag `0.3.0` 链 xcframework） |
+| ohpm | `@jlj/kmp-draco-native@0.3.0` | **已提交审核** |
+| npm | `@sofarnobug/kmp-draco-native@0.3.0` | **已发** |
+| GitHub Release | [0.3.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.3.0) | **已建** |
 
 ## 0.2.0 — 2026-11-20
 
