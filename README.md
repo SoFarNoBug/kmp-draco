@@ -37,7 +37,7 @@ val again = Draco.mesh.encode(mesh)      // 数组 → 压缩字节（可选）
 | | |
 |---|---|
 | Maven | `io.github.sofarnobug:kmp-draco:**0.4.0**`（Central 已发） |
-| Native | Android AAR · iOS xcframework（git tag）· npm / ohpm **0.4.0**（ABI **3**） |
+| Native | Android AAR · iOS Pod（GitHub tag）· npm / ohpm **0.4.0**（ABI **3**） |
 | 实现 | Kotlin Multiplatform + Rust [`draco-core`](https://crates.io/crates/draco-core) |
 | License | Apache-2.0 |
 
@@ -130,7 +130,7 @@ flowchart TB
 | `DecodeOptions` / `EncodeOptions` / metadata | **0.4.0** | 共用 options；默认 float decode；encode 仅 float `values` |
 | `KHR_draco` uniqueId 属性查找 | **已有** | `attributeByUniqueId` |
 | Android / iOS / Ohos / H5 | **ABI 3 native** | 0.4 Kotlin **不可**配 ABI 2 旧产物 |
-| 渠道（Central / ohpm / npm / git tag） | **0.4.0：Central / npm 已发 · ohpm 审核中 · Pod Trunk 只读** | 见 [CHANGELOG](CHANGELOG.md) |
+| 渠道（Central / ohpm / npm / iOS git tag） | **0.4.0：Central / npm 已发 · ohpm 审核中 · iOS 用 Pod `:git`+`:tag`** | 见 [CHANGELOG](CHANGELOG.md) |
 | 交错 VBO / 解析 glTF | **非目标** | ADR 0001 / 0004 |
 
 ---
@@ -141,10 +141,18 @@ flowchart TB
 
 | 端 | 怎么带 |
 |---|---|
-| Android | AAR 已含 `jniLibs/arm64-v8a` |
-| iOS | git tag `0.4.0` + xcframework（CocoaPods Trunk 只读） |
+| Android | AAR 已含 `jniLibs/arm64-v8a`（只加 Maven 即可） |
+| iOS | **两件都要**：① Maven `kmp-draco:0.4.0` ② Pod 指本仓 tag（见下） |
 | Ohos | `ohpm install @jlj/kmp-draco-native@0.4.0` |
 | H5 | `npm i @sofarnobug/kmp-draco-native@0.4.0`（或拷贝 js + wasm + glue） |
+
+**iOS（0.4.0）** — Podfile：
+
+```ruby
+pod 'KmpDracoNative', :git => 'https://github.com/SoFarNoBug/kmp-draco.git', :tag => '0.4.0'
+```
+
+然后 `pod install`，用 **`*.xcworkspace`** 打开工程。Kotlin 脸走 Maven；native 由这条 Pod 链上仓内 `KmpDracoNative.xcframework`。详情与避坑 → [guide · iOS](docs/guide.md#ios)。
 
 旁路：`includeBuild` 本仓；Ohos 用 [`ohosInclude/`](ohosInclude/)。未迁 0.4 API 的宿主勿默认 `includeBuild` 本分支。
 
@@ -162,6 +170,9 @@ A. `attributeByUniqueId`；不要依赖 `texCoords`（只取首个 `TEX_COORD`�
 
 **Q. encode 能吃 skip-transform 的 `rawValues` 吗？**  
 A. 当前不能；encode 只走 float `values`。见 guide。
+
+**Q. iOS 只加 Maven 够吗？**  
+A. 不够。还要 Pod：`KmpDracoNative` 指本仓 tag `0.4.0`（见上方「各端怎么带 native」）。
 
 **Q. 详细接入、API 表、避坑去哪看？**  
 A. → [docs/guide.md](docs/guide.md)。编 Rust / 发版 → [开发者文档](CONTRIBUTING.md)。
