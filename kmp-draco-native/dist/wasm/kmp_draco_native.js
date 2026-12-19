@@ -4,6 +4,55 @@ let wasm_bindgen = (function(exports) {
         script_src = new URL(document.currentScript.src, location.href).toString();
     }
 
+    class JsDecodedAnimation {
+        static __wrap(ptr) {
+            const obj = Object.create(JsDecodedAnimation.prototype);
+            obj.__wbg_ptr = ptr;
+            JsDecodedAnimationFinalization.register(obj, obj.__wbg_ptr, obj);
+            return obj;
+        }
+        __destroy_into_raw() {
+            const ptr = this.__wbg_ptr;
+            this.__wbg_ptr = 0;
+            JsDecodedAnimationFinalization.unregister(this);
+            return ptr;
+        }
+        free() {
+            const ptr = this.__destroy_into_raw();
+            wasm.__wbg_jsdecodedanimation_free(ptr, 0);
+        }
+        /**
+         * @returns {Array<any>}
+         */
+        get metadata() {
+            const ret = wasm.jsdecodedanimation_metadata(this.__wbg_ptr);
+            return ret;
+        }
+        /**
+         * @returns {number}
+         */
+        get numFrames() {
+            const ret = wasm.jsdecodedanimation_numFrames(this.__wbg_ptr);
+            return ret;
+        }
+        /**
+         * @returns {Float32Array}
+         */
+        get timestamps() {
+            const ret = wasm.jsdecodedanimation_timestamps(this.__wbg_ptr);
+            return ret;
+        }
+        /**
+         * @returns {Array<any>}
+         */
+        get tracks() {
+            const ret = wasm.jsdecodedanimation_tracks(this.__wbg_ptr);
+            return ret;
+        }
+    }
+    if (Symbol.dispose) JsDecodedAnimation.prototype[Symbol.dispose] = JsDecodedAnimation.prototype.free;
+    exports.JsDecodedAnimation = JsDecodedAnimation;
+
     class JsDecodedAttribute {
         static __wrap(ptr) {
             const obj = Object.create(JsDecodedAttribute.prototype);
@@ -203,6 +252,7 @@ let wasm_bindgen = (function(exports) {
     exports.kmpDracoAbiVersion = kmpDracoAbiVersion;
 
     /**
+     * Backward-compatible alias for mesh decode.
      * @param {Uint8Array} bytes
      * @returns {JsDecodedMesh}
      */
@@ -222,6 +272,70 @@ let wasm_bindgen = (function(exports) {
         }
     }
     exports.kmpDracoDecode = kmpDracoDecode;
+
+    /**
+     * @param {Uint8Array} bytes
+     * @returns {JsDecodedAnimation}
+     */
+    function kmpDracoDecodeAnimation(bytes) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            wasm.kmpDracoDecodeAnimation(retptr, bytes);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeFromExternrefTable0(r1);
+            }
+            return JsDecodedAnimation.__wrap(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    exports.kmpDracoDecodeAnimation = kmpDracoDecodeAnimation;
+
+    /**
+     * @param {Uint8Array} bytes
+     * @returns {JsDecodedMesh}
+     */
+    function kmpDracoDecodeMesh(bytes) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            wasm.kmpDracoDecodeMesh(retptr, bytes);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeFromExternrefTable0(r1);
+            }
+            return JsDecodedMesh.__wrap(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    exports.kmpDracoDecodeMesh = kmpDracoDecodeMesh;
+
+    /**
+     * @param {Uint8Array} bytes
+     * @param {number} skip_attr_mask
+     * @returns {JsDecodedMesh}
+     */
+    function kmpDracoDecodeMeshWithOptions(bytes, skip_attr_mask) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            wasm.kmpDracoDecodeMeshWithOptions(retptr, bytes, skip_attr_mask);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeFromExternrefTable0(r1);
+            }
+            return JsDecodedMesh.__wrap(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    exports.kmpDracoDecodeMeshWithOptions = kmpDracoDecodeMeshWithOptions;
 
     /**
      * @param {Uint8Array} bytes
@@ -287,22 +401,130 @@ let wasm_bindgen = (function(exports) {
         }
     }
     exports.kmpDracoDecodeWithOptions = kmpDracoDecodeWithOptions;
+
+    /**
+     * @param {any} anim
+     * @param {Int32Array} opts
+     * @returns {Uint8Array}
+     */
+    function kmpDracoEncodeAnimation(anim, opts) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            wasm.kmpDracoEncodeAnimation(retptr, anim, opts);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeFromExternrefTable0(r1);
+            }
+            return takeFromExternrefTable0(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    exports.kmpDracoEncodeAnimation = kmpDracoEncodeAnimation;
+
+    /**
+     * @param {any} mesh
+     * @param {Int32Array} opts
+     * @returns {Uint8Array}
+     */
+    function kmpDracoEncodeMesh(mesh, opts) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            wasm.kmpDracoEncodeMesh(retptr, mesh, opts);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeFromExternrefTable0(r1);
+            }
+            return takeFromExternrefTable0(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    exports.kmpDracoEncodeMesh = kmpDracoEncodeMesh;
+
+    /**
+     * @param {any} cloud
+     * @param {Int32Array} opts
+     * @returns {Uint8Array}
+     */
+    function kmpDracoEncodePointCloud(cloud, opts) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            wasm.kmpDracoEncodePointCloud(retptr, cloud, opts);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeFromExternrefTable0(r1);
+            }
+            return takeFromExternrefTable0(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    exports.kmpDracoEncodePointCloud = kmpDracoEncodePointCloud;
     function __wbg_get_imports() {
         const import0 = {
             __proto__: null,
+            __wbg___wbindgen_number_get_934b640d0889af78: function(arg0, arg1) {
+                const obj = arg1;
+                const ret = typeof(obj) === 'number' ? obj : undefined;
+                getDataViewMemory0().setFloat64((arg0 >>> 0) + 8 * 1, isLikeNone(ret) ? 0 : ret, true);
+                getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, !isLikeNone(ret), true);
+            },
             __wbg___wbindgen_throw_4c88d8bf264fd984: function(arg0, arg1) {
                 throw new Error(getStringFromWasm0(arg0, arg1));
             },
+            __wbg_from_eac91875c8a5ffa4: function(arg0) {
+                const ret = Array.from(arg0);
+                return ret;
+            },
+            __wbg_get_2080c49015e35254: function() { return handleError(function (arg0, arg1) {
+                const ret = Reflect.get(arg0, arg1);
+                return ret;
+            }, arguments); },
+            __wbg_get_d7176cfb76d71114: function(arg0, arg1) {
+                const ret = arg0[arg1 >>> 0];
+                return ret;
+            },
             __wbg_jsdecodedattribute_new: function(arg0) {
                 const ret = JsDecodedAttribute.__wrap(arg0);
+                return ret;
+            },
+            __wbg_length_03a2b32a9178fe11: function(arg0) {
+                const ret = arg0.length;
                 return ret;
             },
             __wbg_length_186163212ffe79c3: function(arg0) {
                 const ret = arg0.length;
                 return ret;
             },
+            __wbg_length_6e9d2869242cabf3: function(arg0) {
+                const ret = arg0.length;
+                return ret;
+            },
+            __wbg_length_b03a0fabb109b1e9: function(arg0) {
+                const ret = arg0.length;
+                return ret;
+            },
             __wbg_new_37eb45aaf5eeb820: function() {
                 const ret = new Array();
+                return ret;
+            },
+            __wbg_new_68957d2a912dfa0a: function(arg0) {
+                const ret = new Int32Array(arg0);
+                return ret;
+            },
+            __wbg_new_787c6ba65fdb1b00: function(arg0) {
+                const ret = new Float32Array(arg0);
+                return ret;
+            },
+            __wbg_new_with_length_01b143a7e5dd5a3e: function(arg0) {
+                const ret = new Uint8Array(arg0 >>> 0);
                 return ret;
             },
             __wbg_new_with_length_5c0c9043ebd9ec32: function(arg0) {
@@ -316,9 +538,18 @@ let wasm_bindgen = (function(exports) {
             __wbg_prototypesetcall_13162965d1fe7aa3: function(arg0, arg1, arg2) {
                 Uint8Array.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), arg2);
             },
+            __wbg_prototypesetcall_153eecd0d28a42a5: function(arg0, arg1, arg2) {
+                Int32Array.prototype.set.call(getArrayI32FromWasm0(arg0, arg1), arg2);
+            },
+            __wbg_prototypesetcall_22b1bb88c4ec5c5a: function(arg0, arg1, arg2) {
+                Float32Array.prototype.set.call(getArrayF32FromWasm0(arg0, arg1), arg2);
+            },
             __wbg_push_c9f4893fc209f768: function(arg0, arg1) {
                 const ret = arg0.push(arg1);
                 return ret;
+            },
+            __wbg_set_feb3714f475485ba: function(arg0, arg1, arg2) {
+                arg0.set(getArrayU8FromWasm0(arg1, arg2));
             },
             __wbg_set_index_1f5f4a7566f05fa1: function(arg0, arg1, arg2) {
                 arg0[arg1 >>> 0] = arg2;
@@ -346,6 +577,9 @@ let wasm_bindgen = (function(exports) {
         };
     }
 
+    const JsDecodedAnimationFinalization = (typeof FinalizationRegistry === 'undefined')
+        ? { register: () => {}, unregister: () => {} }
+        : new FinalizationRegistry(ptr => wasm.__wbg_jsdecodedanimation_free(ptr, 1));
     const JsDecodedAttributeFinalization = (typeof FinalizationRegistry === 'undefined')
         ? { register: () => {}, unregister: () => {} }
         : new FinalizationRegistry(ptr => wasm.__wbg_jsdecodedattribute_free(ptr, 1));
@@ -355,6 +589,22 @@ let wasm_bindgen = (function(exports) {
     const JsDecodedPointCloudFinalization = (typeof FinalizationRegistry === 'undefined')
         ? { register: () => {}, unregister: () => {} }
         : new FinalizationRegistry(ptr => wasm.__wbg_jsdecodedpointcloud_free(ptr, 1));
+
+    function addToExternrefTable0(obj) {
+        const idx = wasm.__wbindgen_export2();
+        wasm.__wbindgen_externrefs.set(idx, obj);
+        return idx;
+    }
+
+    function getArrayF32FromWasm0(ptr, len) {
+        ptr = ptr >>> 0;
+        return getFloat32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
+    }
+
+    function getArrayI32FromWasm0(ptr, len) {
+        ptr = ptr >>> 0;
+        return getInt32ArrayMemory0().subarray(ptr / 4, ptr / 4 + len);
+    }
 
     function getArrayU8FromWasm0(ptr, len) {
         ptr = ptr >>> 0;
@@ -367,6 +617,22 @@ let wasm_bindgen = (function(exports) {
             cachedDataViewMemory0 = new DataView(wasm.memory.buffer);
         }
         return cachedDataViewMemory0;
+    }
+
+    let cachedFloat32ArrayMemory0 = null;
+    function getFloat32ArrayMemory0() {
+        if (cachedFloat32ArrayMemory0 === null || cachedFloat32ArrayMemory0.byteLength === 0) {
+            cachedFloat32ArrayMemory0 = new Float32Array(wasm.memory.buffer);
+        }
+        return cachedFloat32ArrayMemory0;
+    }
+
+    let cachedInt32ArrayMemory0 = null;
+    function getInt32ArrayMemory0() {
+        if (cachedInt32ArrayMemory0 === null || cachedInt32ArrayMemory0.byteLength === 0) {
+            cachedInt32ArrayMemory0 = new Int32Array(wasm.memory.buffer);
+        }
+        return cachedInt32ArrayMemory0;
     }
 
     function getStringFromWasm0(ptr, len) {
@@ -382,9 +648,22 @@ let wasm_bindgen = (function(exports) {
         return cachedUint8ArrayMemory0;
     }
 
+    function handleError(f, args) {
+        try {
+            return f.apply(this, args);
+        } catch (e) {
+            const idx = addToExternrefTable0(e);
+            wasm.__wbindgen_export(idx);
+        }
+    }
+
+    function isLikeNone(x) {
+        return x === undefined || x === null;
+    }
+
     function takeFromExternrefTable0(idx) {
         const value = wasm.__wbindgen_externrefs.get(idx);
-        wasm.__wbindgen_export(idx);
+        wasm.__wbindgen_export3(idx);
         return value;
     }
 
@@ -400,6 +679,8 @@ let wasm_bindgen = (function(exports) {
         wasm = instance.exports;
         wasmModule = module;
         cachedDataViewMemory0 = null;
+        cachedFloat32ArrayMemory0 = null;
+        cachedInt32ArrayMemory0 = null;
         cachedUint8ArrayMemory0 = null;
         wasm.__wbindgen_start();
         return wasm;

@@ -1,7 +1,7 @@
 {
   "name": "@sofarnobug/kmp-draco-native",
-  "version": "0.3.0",
-  "description": "Browser wasm glue for kmp-draco: Draco bitstream decode",
+  "version": "0.4.0",
+  "description": "Browser wasm glue for kmp-draco: Draco bitstream encode/decode (ABI 3)",
   "main": "kmp_draco_native.js",
   "files": [
     "kmp_draco_native.js",

@@ -1,6 +1,6 @@
 # ADR 0001: 独立 Rust 原语仓 · 只解比特流 · M0 仅 Android
 
-- Status: Accepted
+- Status: Accepted（「公开不暴露 encode」已被 [ADR 0004](0004-draco-core-encode-align-api-namespaces.md) 取代；其余身份仍有效）
 - Date: 2026-11-18
 
 ## Context

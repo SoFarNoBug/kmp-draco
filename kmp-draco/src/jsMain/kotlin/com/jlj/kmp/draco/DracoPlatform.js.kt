@@ -1,47 +1,97 @@
 package com.jlj.kmp.draco
 
+import org.khronos.webgl.Float32Array
+import org.khronos.webgl.Int32Array
 import org.khronos.webgl.Uint8Array
 
 /**
  * @CreateDate: 2026/11/19
  * @Author: jlj
- * @Description: H5 → window.__kmpDraco（先加载 dist/wasm 胶水 + wasm）。
+ * @Description: H5 → window.__kmpDraco（先加载 dist/wasm 胶水 + wasm）。ADR 0004。
  */
 internal actual object DracoPlatform {
-    actual fun decode(bytes: ByteArray, options: DecodeOptions): DecodedMesh {
+    actual fun decodeMesh(bytes: ByteArray, options: DecodeOptions): DecodedMesh {
         if (bytes.isEmpty()) {
-            throw DracoDecodeException("empty Draco buffer")
+            throw DracoException("empty Draco buffer")
         }
         if (!isWasmReady()) {
-            throw DracoDecodeException("kmp-draco wasm not loaded (window.__kmpDraco)")
+            throw DracoException("kmp-draco wasm not loaded (window.__kmpDraco)")
         }
         return try {
-            val raw = decodeJs(toUint8Array(bytes), options.skipAttrMask())
+            val raw = decodeMeshJs(toUint8Array(bytes), options.skipAttrMask())
             mapMesh(raw)
         } catch (t: Throwable) {
-            throw DracoDecodeException(t.message ?: "wasm decode failed")
+            throw DracoException(t.message ?: "wasm decodeMesh failed")
         }
     }
 
     actual fun decodePointCloud(bytes: ByteArray, options: DecodeOptions): DecodedPointCloud {
         if (bytes.isEmpty()) {
-            throw DracoDecodeException("empty Draco buffer")
+            throw DracoException("empty Draco buffer")
         }
         if (!isWasmReady()) {
-            throw DracoDecodeException("kmp-draco wasm not loaded (window.__kmpDraco)")
+            throw DracoException("kmp-draco wasm not loaded (window.__kmpDraco)")
         }
         return try {
             val raw = decodePcJs(toUint8Array(bytes), options.skipAttrMask())
             mapPointCloud(raw)
         } catch (t: Throwable) {
-            throw DracoDecodeException(t.message ?: "wasm decodePointCloud failed")
+            throw DracoException(t.message ?: "wasm decodePointCloud failed")
+        }
+    }
+
+    actual fun decodeAnimation(bytes: ByteArray, options: DecodeOptions): DecodedAnimation {
+        if (bytes.isEmpty()) {
+            throw DracoException("empty Draco buffer")
+        }
+        if (!isWasmReady()) {
+            throw DracoException("kmp-draco wasm not loaded (window.__kmpDraco)")
+        }
+        return try {
+            val raw = decodeAnimJs(toUint8Array(bytes), options.skipAttrMask())
+            mapAnimation(raw)
+        } catch (t: Throwable) {
+            throw DracoException(t.message ?: "wasm decodeAnimation failed")
+        }
+    }
+
+    actual fun encodeMesh(mesh: DecodedMesh, options: EncodeOptions): ByteArray {
+        if (!isWasmReady()) {
+            throw DracoException("kmp-draco wasm not loaded (window.__kmpDraco)")
+        }
+        return try {
+            fromUint8Array(encodeMeshJs(meshToJs(mesh), options.toNativeFlat()))
+        } catch (t: Throwable) {
+            throw DracoException(t.message ?: "wasm encodeMesh failed")
+        }
+    }
+
+    actual fun encodePointCloud(cloud: DecodedPointCloud, options: EncodeOptions): ByteArray {
+        if (!isWasmReady()) {
+            throw DracoException("kmp-draco wasm not loaded (window.__kmpDraco)")
+        }
+        return try {
+            fromUint8Array(encodePcJs(pcToJs(cloud), options.toNativeFlat()))
+        } catch (t: Throwable) {
+            throw DracoException(t.message ?: "wasm encodePointCloud failed")
+        }
+    }
+
+    actual fun encodeAnimation(animation: DecodedAnimation, options: EncodeOptions): ByteArray {
+        if (!isWasmReady()) {
+            throw DracoException("kmp-draco wasm not loaded (window.__kmpDraco)")
+        }
+        return try {
+            fromUint8Array(encodeAnimJs(animToJs(animation), options.toNativeFlat()))
+        } catch (t: Throwable) {
+            throw DracoException(t.message ?: "wasm encodeAnimation failed")
         }
     }
 }
 
 private fun isWasmReady(): Boolean =
     js(
-        "typeof window !== 'undefined' && !!window.__kmpDraco && typeof window.__kmpDraco.decode === 'function'",
+        "typeof window !== 'undefined' && !!window.__kmpDraco && typeof window.__kmpDraco.decodeMesh === 'function'",
     ) as Boolean
 
 private fun toUint8Array(bytes: ByteArray): Uint8Array {
@@ -53,14 +103,97 @@ private fun toUint8Array(bytes: ByteArray): Uint8Array {
     return u8
 }
 
-private fun decodeJs(u8: Uint8Array, skipAttrMask: Int): dynamic {
-    val decode = js("window.__kmpDraco.decode").unsafeCast<(Uint8Array, Int) -> dynamic>()
+private fun fromUint8Array(u8: Uint8Array): ByteArray {
+    val n = u8.length
+    val out = ByteArray(n)
+    val dyn = u8.asDynamic()
+    for (i in 0 until n) {
+        out[i] = (dyn[i] as Number).toByte()
+    }
+    return out
+}
+
+private fun toFloat32Array(values: FloatArray): Float32Array {
+    val arr = Float32Array(values.size)
+    val dyn = arr.asDynamic()
+    for (i in values.indices) dyn[i] = values[i]
+    return arr
+}
+
+private fun toInt32Array(values: IntArray): Int32Array {
+    val arr = Int32Array(values.size)
+    val dyn = arr.asDynamic()
+    for (i in values.indices) dyn[i] = values[i]
+    return arr
+}
+
+private fun attrToJs(a: DecodedAttribute): dynamic {
+    val o = js("{}")
+    o.uniqueId = a.uniqueId
+    o.attrType = a.attrType
+    o.numComponents = a.numComponents
+    o.dataType = a.dataType
+    o.values = toFloat32Array(a.values)
+    return o
+}
+
+private fun meshToJs(mesh: DecodedMesh): dynamic {
+    val o = js("{}")
+    o.numPoints = mesh.numPoints
+    o.indices = toInt32Array(mesh.indices)
+    val attrs = js("[]")
+    for (a in mesh.attributes) attrs.push(attrToJs(a))
+    o.attributes = attrs
+    return o
+}
+
+private fun pcToJs(cloud: DecodedPointCloud): dynamic {
+    val o = js("{}")
+    o.numPoints = cloud.numPoints
+    val attrs = js("[]")
+    for (a in cloud.attributes) attrs.push(attrToJs(a))
+    o.attributes = attrs
+    return o
+}
+
+private fun animToJs(anim: DecodedAnimation): dynamic {
+    val o = js("{}")
+    o.numFrames = anim.numFrames
+    o.timestamps = toFloat32Array(anim.timestamps)
+    val tracks = js("[]")
+    for (a in anim.tracks) tracks.push(attrToJs(a))
+    o.tracks = tracks
+    return o
+}
+
+private fun decodeMeshJs(u8: Uint8Array, skipAttrMask: Int): dynamic {
+    val decode = js("window.__kmpDraco.decodeMesh").unsafeCast<(Uint8Array, Int) -> dynamic>()
     return decode(u8, skipAttrMask)
 }
 
 private fun decodePcJs(u8: Uint8Array, skipAttrMask: Int): dynamic {
     val decode = js("window.__kmpDraco.decodePointCloud").unsafeCast<(Uint8Array, Int) -> dynamic>()
     return decode(u8, skipAttrMask)
+}
+
+private fun decodeAnimJs(u8: Uint8Array, skipAttrMask: Int): dynamic {
+    val decode = js("window.__kmpDraco.decodeAnimation").unsafeCast<(Uint8Array, Int) -> dynamic>()
+    return decode(u8, skipAttrMask)
+}
+
+private fun encodeMeshJs(mesh: dynamic, opts: IntArray): Uint8Array {
+    val encode = js("window.__kmpDraco.encodeMesh").unsafeCast<(dynamic, Int32Array) -> Uint8Array>()
+    return encode(mesh, toInt32Array(opts))
+}
+
+private fun encodePcJs(cloud: dynamic, opts: IntArray): Uint8Array {
+    val encode = js("window.__kmpDraco.encodePointCloud").unsafeCast<(dynamic, Int32Array) -> Uint8Array>()
+    return encode(cloud, toInt32Array(opts))
+}
+
+private fun encodeAnimJs(anim: dynamic, opts: IntArray): Uint8Array {
+    val encode = js("window.__kmpDraco.encodeAnimation").unsafeCast<(dynamic, Int32Array) -> Uint8Array>()
+    return encode(anim, toInt32Array(opts))
 }
 
 private fun mapMeta(raw: dynamic): Array<DracoMetadataEntry> {
@@ -134,6 +267,22 @@ private fun mapPointCloud(raw: dynamic): DecodedPointCloud {
     return DecodedPointCloud(
         numPoints = numPoints,
         attributes = attributes,
+        metadata = mapMeta(raw.metadata),
+    )
+}
+
+private fun mapAnimation(raw: dynamic): DecodedAnimation {
+    val numFrames = (raw.numFrames as Number).toInt()
+    val tsArr = raw.timestamps
+    val tsLen = (tsArr.length as Number).toInt()
+    val timestamps = FloatArray(tsLen) { i -> (tsArr[i] as Number).toFloat() }
+    val trackArr = raw.tracks
+    val trackLen = (trackArr.length as Number).toInt()
+    val tracks = Array(trackLen) { ti -> mapAttr(trackArr[ti]) }
+    return DecodedAnimation(
+        numFrames = numFrames,
+        timestamps = timestamps,
+        tracks = tracks,
         metadata = mapMeta(raw.metadata),
     )
 }

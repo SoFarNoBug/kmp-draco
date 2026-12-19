@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-19
+
+- [ADD] 公开 **encode**：`Draco.mesh` / `pointCloud` / `animation` 成对 `decode` / `encode`（ADR 0004）
+- [ADD] `EncodeOptions`、`DecodedAnimation`；失败统一 `DracoException`
+- [BREAK] 删除顶层 `Draco.decode` / `decodePointCloud` 与 `DracoDecodeException`；消费方自行迁移至 `Draco.mesh|pointCloud|animation`（Holm `holm-gltf` **另单**跟，本波不抬依赖）
+- [ADD] 内核打开 `draco-core` default encode features；C/JNI/wasm ABI **`kmp_draco_abi_version() == 3`**
+- [DOC] encode 当前仅 float `values`；0.3→0.4 迁移表见 [guide](docs/guide.md#从-03-迁移到-04)
+- [TEST] native mesh / PC / animation roundtrip；`EncodeOptions.toNativeFlat`；Android instrumented encode↔decode + 种类喂反
+- [FIX] `DecodedAttribute.fromNative` 加 `@JvmStatic`（JNI `call_static_method` 找不到 Companion 方法会 abort）
+- 细节 → [ADR 0004](docs/adr/0004-draco-core-encode-align-api-namespaces.md) · [CONTEXT](CONTEXT.md)
+
+### 分发渠道（0.4.0）
+
+| 渠道 | 坐标 / 包 | 状态 |
+|------|-----------|------|
+| mavenLocal | `io.github.sofarnobug:kmp-draco:0.4.0` | **可用**（`./publish-maven.sh local`） |
+| Maven Central | 同上 | 待合 main + tag 后推 |
+| CocoaPods | `KmpDracoNative` `0.4.0` | Trunk 只读 → **git tag** + 仓内 xcframework |
+| ohpm | `@jlj/kmp-draco-native@0.4.0` | 产物齐，待推 |
+| npm | `@sofarnobug/kmp-draco-native@0.4.0` | 产物齐，待推 |
+| GitHub Release | tag `0.4.0` | 待建 |
+
 ## 0.3.0 — 2026-12-18
 
 - [ADD] `Draco.decodePointCloud` → `DecodedPointCloud`（无 indices）；mesh / 点云入口分家，种类喂反抛 `DracoDecodeException`（ADR 0003）

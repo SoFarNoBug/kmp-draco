@@ -58,7 +58,7 @@ class DecodedMeshTest {
     fun positions_returnsValues_orThrowsWhenMissing() {
         val pos = attr(2, DecodedMesh.AttrType.POSITION, floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f))
         assertContentEquals(pos.values, mesh(pos).positions)
-        assertFailsWith<DracoDecodeException> {
+        assertFailsWith<DracoException> {
             mesh(attr(1, DecodedMesh.AttrType.NORMAL, floatArrayOf(0f, 1f, 0f, 0f, 1f, 0f))).positions
         }
     }

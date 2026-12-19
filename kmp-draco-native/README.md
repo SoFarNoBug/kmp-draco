@@ -1,23 +1,24 @@
 # kmp-draco-native（Rust）
 
 Crate：`kmp_draco_native`（`cdylib` + `rlib` + `staticlib`）  
-内核：[`draco-core` 2.6](https://crates.io/crates/draco-core) decoder + `point_cloud_decode`（无 encoder 进库）。
+内核：[`draco-core` 2.6](https://crates.io/crates/draco-core) **encoder + decoder**（对齐 default features）。
 
 ## 职责
 
-- `decode_mesh` / `decode_point_cloud`（+ `DecodeOptions` skip transform）
+- mesh / point cloud / keyframe animation：**decode + encode**
 - Android：`android_jni.rs`
-- iOS / Ohos：`c_api.rs` + [`include/kmp_draco_native.h`](include/kmp_draco_native.h)（**ABI 2**）
+- iOS / Ohos：`c_api.rs` + [`include/kmp_draco_native.h`](include/kmp_draco_native.h)（**ABI 3**）
 - H5：`wasm_exports.rs`（wasm-bindgen）
-- **不**懂 glTF；**不**产出 GPU 资源；**不**公开 encode
+- Encode 路径：`encode.rs`（属性写入当前仅 float `values`）
+- **不**懂 glTF；**不**产出 GPU 资源
 
 ## 构建
 
 ```bash
 ./build-android.sh   # → ../kmp-draco/src/androidMain/jniLibs/arm64-v8a/
 ./build-ios.sh       # → dist/ios/KmpDracoNative.xcframework
-./build-ohos.sh      # → dist/ohos/arm64-v8a/libkmp_draco_native.so
-./build-wasm.sh      # → dist/wasm/（js + wasm + glue）
+./build-ohos.sh      # → dist/ohos/arm64-v8a/libkmp_draco_native.so（+ ohpm/src/main）
+./build-wasm.sh      # → dist/wasm/（js + wasm + glue；+ npm/）
 ```
 
 点云夹具（可选重生成）：
@@ -29,21 +30,23 @@ cargo run --example gen_tiny_pc --features gen-fixtures
 ## 测试
 
 ```bash
-cargo test   # tokyo + tiny_pc + C ABI + 种类喂反
+cargo test   # tokyo + tiny_pc + encode roundtrip + C ABI
 ```
 
 夹具：[`testdata/tokyo_prim0.drc`](testdata/tokyo_prim0.drc) · [`testdata/tiny_pc.drc`](testdata/tiny_pc.drc)。
 
 ## 远端包
 
-| 渠 | 坐标 | 状态 |
+| 渠 | 坐标 | 说明 |
 |---|---|---|
-| CocoaPods / ohpm / npm | native **0.2.0** | **已发** |
-| 同上 **0.3.0** | ABI 2 + 点云 | **产物就绪 / 渠道待推** |
+| CocoaPods | `KmpDracoNative` | Trunk 只读 → **git tag** + 仓内 xcframework |
+| ohpm | `@jlj/kmp-draco-native` | **0.4.0** 待推；产物在 `ohpm/src/main` |
+| npm | `@sofarnobug/kmp-draco-native` | **0.4.0** 待推；产物在 `npm/` |
 
-发版步骤见仓根 [CONTRIBUTING.md](../CONTRIBUTING.md)；总表见 [CHANGELOG.md](../CHANGELOG.md)。
+版本与渠道总表 → 仓根 [CHANGELOG.md](../CHANGELOG.md)；发版步骤 → [CONTRIBUTING.md](../CONTRIBUTING.md)。
 
 ## 非目标
 
 - Google C++ 内核（ADR 0001）
-- 公开 encode / 解析 glTF
+- 解析 glTF / 公开 Mesh 句柄 API
+- 把 Present / Session 塞进本 crate

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-19
+
+- ABI 3：mesh / 点云 / 动画 **encode + decode**；对齐 `kmp-draco` 0.4.0
+- 体积含 encoder；与 Kotlin 脸 `Draco.mesh|pointCloud|animation` 同波
+
 ## 0.3.0 — 2026-12-18
 
 - ABI 2：点云 decode、`DecodeOptions` skip 反量化、metadata

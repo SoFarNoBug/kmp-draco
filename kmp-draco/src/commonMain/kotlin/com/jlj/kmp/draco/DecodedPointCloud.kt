@@ -19,9 +19,9 @@ class DecodedPointCloud(
     val positions: FloatArray
         get() {
             val a = named(DecodedMesh.AttrType.POSITION)
-                ?: throw DracoDecodeException("DecodedPointCloud missing POSITION")
+                ?: throw DracoException("DecodedPointCloud missing POSITION")
             if (a.values.isEmpty() && a.rawValues.isNotEmpty()) {
-                throw DracoDecodeException("POSITION is raw/integer; use rawValues or decode without skip")
+                throw DracoException("POSITION is raw/integer; use rawValues or decode without skip")
             }
             return a.values
         }

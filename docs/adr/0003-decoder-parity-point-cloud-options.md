@@ -1,6 +1,6 @@
 # ADR 0003: Decoder 半边对齐 · 点云进语言 · DecodeOptions · ABI 2
 
-- Status: Accepted
+- Status: Accepted（顶层 `decode` / `decodePointCloud` 入口形态被 [ADR 0004](0004-draco-core-encode-align-api-namespaces.md) 取代；decode 语义 / 结果类型 / Options 仍有效）
 - Date: 2026-12-14
 
 ## Context

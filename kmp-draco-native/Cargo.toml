@@ -1,8 +1,8 @@
 [package]
 name = "kmp_draco_native"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
-description = "kmp-draco native: Draco bitstream decode (draco-core)"
+description = "kmp-draco native: Draco bitstream encode/decode (draco-core)"
 license = "Apache-2.0"
 repository = "https://github.com/SoFarNoBug/kmp-draco"
 publish = false
@@ -13,11 +13,20 @@ crate-type = ["cdylib", "rlib", "staticlib"]
 name = "kmp_draco_native"
 
 [dependencies]
-draco-core = { version = "2.6.0", default-features = false, features = ["decoder", "point_cloud_decode", "edgebreaker_valence_decode", "legacy_bitstream_decode"] }
+# Align with draco-core default feature set (ADR 0004).
+draco-core = { version = "2.6.0", default-features = false, features = [
+    "encoder",
+    "decoder",
+    "point_cloud_decode",
+    "edgebreaker_valence_encode",
+    "edgebreaker_valence_decode",
+    "legacy_bitstream_encode",
+    "legacy_bitstream_decode",
+] }
 
-# Fixture generation only (`cargo run --example gen_tiny_pc --features gen-fixtures`).
 [features]
-gen-fixtures = ["draco-core/encoder"]
+# Kept for backward-compatible example invocation; encode is always on.
+gen-fixtures = []
 
 [[example]]
 name = "gen_tiny_pc"

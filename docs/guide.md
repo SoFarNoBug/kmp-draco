@@ -6,30 +6,46 @@
 
 1. **Kotlin Multiplatform**（或单端）宿主。
 2. 按端打入 **native**（见下表）。只加 Maven、不链/不放 native → 链接失败或 `UnsatisfiedLinkError` / wasm not loaded。
-3. 本库**只解比特流**；场景图解析、上传 GPU 由调用方负责。
+3. 本库**只做比特流编解码**；场景图解析、上传 GPU 由调用方负责。
+4. **0.4 起 C/JNI/wasm ABI = 3**：旧 ABI 2 的 `.so` / xcframework / wasm **不能**配 0.4 Kotlin 脸。
+
+## 从 0.3 迁移到 0.4
+
+| 0.3 | 0.4 |
+|---|---|
+| `Draco.decode(bytes)` | `Draco.mesh.decode(bytes)` |
+| `Draco.decodePointCloud(bytes)` | `Draco.pointCloud.decode(bytes)` |
+| `DracoDecodeException` | `DracoException` |
+| ABI 2 native | **必须**换 ABI 3 native（四端重编产物） |
+| — | 新增 `Draco.mesh|pointCloud|animation.encode`、`Draco.animation`、`EncodeOptions`、`DecodedAnimation` |
+
+消费方（含 Holm `holm-gltf`）自行改调用；本仓发版**不**要求 Holm 同波合入。未迁移宿主勿 `includeBuild` 本仓 0.4 分支。
 
 ## 各端依赖清单
 
 | 端 | Kotlin | Native | 接完标准 |
 |---|---|---|---|
-| **Android** | `kmp-draco`（Central **0.2.0**） | AAR 内 `jniLibs/arm64-v8a/*.so`（~621 KiB） | `Draco.decode` OK |
-| **iOS** | 同上（iosArm64 / iosSimulatorArm64） | CocoaPods `KmpDracoNative` **0.2.0**（trunk 已收） | 链上后 decode OK；开 **xcworkspace** |
-| **Ohos** | `ohosInclude` composite → ohosArm64 | ohpm `@jlj/kmp-draco-native@0.2.0`（**已发**） | load 后 decode OK |
-| **H5** | js IR | npm `@sofarnobug/kmp-draco-native@0.2.0`（**已发**） | `__kmpDraco.decode` OK |
+| **Android** | `kmp-draco` **0.4.0** | AAR 内 `jniLibs/arm64-v8a/*.so`（~1.4 MiB，含 encoder） | `Draco.mesh.decode` / `encode` OK |
+| **iOS** | 同上（iosArm64 / iosSimulatorArm64） | git tag `0.4.0` + `KmpDracoNative.xcframework`（Trunk 只读） | 链上后编解码 OK；开 **xcworkspace** |
+| **Ohos** | `ohosInclude` composite → ohosArm64 | ohpm `@jlj/kmp-draco-native@0.4.0` | load 后编解码 OK |
+| **H5** | js IR | npm `@sofarnobug/kmp-draco-native@0.4.0` | `__kmpDraco.decodeMesh` / `encodeMesh` OK |
 
 渠道总表 → 根 [CHANGELOG.md](../CHANGELOG.md)。
 
 ```kotlin
-repositories { mavenCentral() }
+repositories { mavenCentral() /* 或 mavenLocal() */ }
 dependencies {
-    implementation("io.github.sofarnobug:kmp-draco:0.2.0")
+    implementation("io.github.sofarnobug:kmp-draco:0.4.0")
 }
 ```
 
 ### iOS
 
+CocoaPods Trunk 只读；用仓内 xcframework / git tag：
+
 ```ruby
-pod 'KmpDracoNative', '0.2.0'
+# 示例：指向本仓 tag 与 vendored xcframework（按你的 Podfile 布局调整）
+pod 'KmpDracoNative', :git => 'https://github.com/SoFarNoBug/kmp-draco.git', :tag => '0.4.0'
 ```
 
 必须用 `*.xcworkspace`。Kotlin framework 需能链到 vendored xcframework。
@@ -37,7 +53,7 @@ pod 'KmpDracoNative', '0.2.0'
 ### 鸿蒙
 
 ```bash
-ohpm install @jlj/kmp-draco-native@0.2.0
+ohpm install @jlj/kmp-draco-native@0.4.0
 ```
 
 产物在包内 `src/main/`（`.so` + 头文件）。旁路开发可拷仓内 [`dist/ohos/arm64-v8a`](../kmp-draco-native/dist/ohos/arm64-v8a/)。
@@ -45,23 +61,23 @@ ohpm install @jlj/kmp-draco-native@0.2.0
 ### H5
 
 ```bash
-npm i @sofarnobug/kmp-draco-native@0.2.0
+npm i @sofarnobug/kmp-draco-native@0.4.0
 ```
 
 将 `kmp_draco_native.js` + `_bg.wasm` + `kmp_draco_glue.js` 放到可加载路径（见下方加载顺序）。
 
 ### 旁路本仓（可选）
 
-- Gradle `includeBuild("../kmp-draco")`（路径按你的布局）
+- Gradle `includeBuild("../kmp-draco")`（路径按你的布局；宿主须已迁到 0.4 API）
 - Ohos：`includeBuild("…/kmp-draco/ohosInclude")`（KBA）
 
-### 包体积（native）
+### 包体积（native · 0.4 含 encoder）
 
 | 产物 | 约 |
 |---|---|
-| Android arm64 `.so` | ~621 KiB |
-| Ohos arm64 `.so` | ~564 KiB |
-| H5 `_bg.wasm` | ~208 KiB |
+| Android arm64 `.so` | ~1.4 MiB |
+| Ohos arm64 `.so` | ~1.3 MiB |
+| H5 `_bg.wasm` | ~620 KiB |
 | iOS xcframework（device+sim） | 数十 MB 级（含双切片 staticlib） |
 
 ---
@@ -69,10 +85,11 @@ npm i @sofarnobug/kmp-draco-native@0.2.0
 ## 概念
 
 ```text
-ByteArray（Draco bitstream）
-    │  Draco.decode（同步；调度由调用方负责）
+ByteArray（.drc bitstream）
+    │  Draco.mesh / pointCloud / animation
+    │  .decode / .encode（同步；调度由调用方负责）
     ▼
-DecodedMesh（分属性 + indices）
+DecodedMesh / DecodedPointCloud / DecodedAnimation
 ```
 
 包名：`com.jlj.kmp.draco`。
@@ -82,7 +99,7 @@ DecodedMesh（分属性 + indices）
 | 端 | 桥 |
 |---|---|
 | Android | JNI |
-| iOS / Ohos | C ABI（`kmp_draco_native.h`） |
+| iOS / Ohos | C ABI 3（`kmp_draco_native.h`） |
 | H5 | wasm-bindgen + `window.__kmpDraco` |
 
 ---
@@ -93,26 +110,29 @@ DecodedMesh（分属性 + indices）
 
 | 成员 | 说明 |
 |---|---|
-| `fun decode(bytes: ByteArray): DecodedMesh` | 仅 triangle mesh；默认 float。失败抛 `DracoDecodeException` |
-| `fun decode(bytes, options: DecodeOptions): DecodedMesh` | 同上，可按 AttrType skip 反量化 |
-| `fun decodePointCloud(bytes: ByteArray): DecodedPointCloud` | 仅 point cloud；无 indices |
-| `fun decodePointCloud(bytes, options): DecodedPointCloud` | 同上 + options |
+| `Draco.mesh.decode(bytes)` / `decode(bytes, DecodeOptions)` | 仅 triangle mesh |
+| `Draco.mesh.encode(mesh, EncodeOptions = DEFAULT)` | → `.drc` 字节 |
+| `Draco.pointCloud.decode` / `encode` | 仅 point cloud；无 indices |
+| `Draco.animation.decode` / `encode` | keyframe animation → `DecodedAnimation` |
 
-种类喂反（mesh API 收到点云字节，或反向）→ 抛错。见 ADR 0003。
+种类喂反（mesh API 收到点云字节，或反向）→ 抛错。见 ADR 0003 / 0004。
 
-### `DecodeOptions`
+### `DecodeOptions` / `EncodeOptions`
 
-按 `AttrType` 勾选 skip transform（调用 `set_skip_attribute_transform`）。默认全不 skip → 与 0.2 一致。
+- `DecodeOptions`：按 `AttrType` 勾选 skip transform。默认全不 skip → float。
+- `EncodeOptions`：压缩等级/速度、全局与按属性量化、预测、空间排序等；三类 encode 共用。
+- **Encode 当前仅 float `values` 路径**：写入 bitstream 时按 `DataType::Float32` 取 `DecodedAttribute.values`；`rawValues` / 非 float `dataType` **不**进 encode。整数 skip-transform 属性若要往返，须先以 float 路径 decode，或自行还原到 `values` 再 encode。
 
-### `DecodedMesh` / `DecodedPointCloud`
+### `DecodedMesh` / `DecodedPointCloud` / `DecodedAnimation`
 
-| 成员 | Mesh | PointCloud |
-|---|---|---|
-| `numPoints` | 有 | 有 |
-| `indices` | 有 | **无** |
-| `attributes` | 有 | 有 |
-| `metadata` | 可选 KV | 可选 KV |
-| `attributeByUniqueId` / `named` / `positions`… | 有 | 有（无 indices 相关） |
+| 成员 | Mesh | PointCloud | Animation |
+|---|---|---|---|
+| `numPoints` / `numFrames` | numPoints | numPoints | numFrames |
+| `indices` | 有 | **无** | **无** |
+| `timestamps` / `tracks` | — | — | 有 |
+| `attributes` | 有 | 有 | tracks |
+| `metadata` | 可选 | 可选 | 可选 |
+| `attributeByUniqueId` / `named` / `positions`… | 有 | 有 | — |
 
 ### `DecodedAttribute`
 
@@ -128,20 +148,24 @@ DecodedMesh（分属性 + indices）
 
 `POSITION=0` · `NORMAL=1` · `COLOR=2` · `TEX_COORD=3` · `GENERIC=4`
 
-### `DracoDecodeException`
+### `DracoException`
 
-空缓冲、种类不符、无 POSITION、H5 wasm 未加载等显式失败。
+空缓冲、种类不符、无 POSITION、H5 wasm 未加载、encode 失败等显式失败。
 
 ### 示例
 
 ```kotlin
-val mesh = Draco.decode(dracoBytes)
+val mesh = Draco.mesh.decode(dracoBytes)
 val pos = mesh.positions
-val nrm = mesh.attributeByUniqueId(1) // 用 extension 里的 uniqueId
+val nrm = mesh.attributeByUniqueId(1)
 
-val cloud = Draco.decodePointCloud(pcBytes)
+val cloud = Draco.pointCloud.decode(pcBytes)
 val opts = DecodeOptions(skipTransformAttrTypes = intArrayOf(DecodedMesh.AttrType.POSITION))
-val rawMesh = Draco.decode(dracoBytes, opts)
+val rawMesh = Draco.mesh.decode(dracoBytes, opts)
+
+val encoded = Draco.mesh.encode(mesh, EncodeOptions(compressionLevel = 7))
+val anim = Draco.animation.decode(animBytes)
+val animBytes2 = Draco.animation.encode(anim)
 ```
 
 ### H5 加载顺序
@@ -149,7 +173,8 @@ val rawMesh = Draco.decode(dracoBytes, opts)
 1. `<script src="kmp_draco_native.js">`
 2. `<script src="kmp_draco_glue.js">`
 3. `await wasm_bindgen(wasmUrlOrBytes)`
-4. Kotlin `Draco.decode` 或 `__kmpDraco.decode(u8)`
+4. Kotlin `Draco.mesh.decode` / `encode`，或 `__kmpDraco.decodeMesh` / `encodeMesh`（及 PC / animation 对应入口）
+5. 可选：`__kmpDraco.abiVersion()` 应为 **3**
 
 ---
 
@@ -158,17 +183,9 @@ val rawMesh = Draco.decode(dracoBytes, opts)
 1. **x86 模拟器**：无对应 ABI。
 2. **整包 GLB / glTF**：须先取 Draco bufferView。
 3. **多 UV**：用 `attributeByUniqueId`，勿依赖 `texCoords`。
-4. **大资产**：同步 decode；勿堵 UI 线程。
-5. **iOS/Ohos**：只编 Kotlin 不链 `.a`/`.so` → 链接期失败。
-6. **H5**：未 init wasm → `DracoDecodeException("… wasm not loaded")`。
-
----
-
-## 仓库指路
-
-| 路径 | 职责 |
-|---|---|
-| [`kmp-draco/`](../kmp-draco/) | Kotlin 模块 |
-| [`kmp-draco-native/`](../kmp-draco-native/) | Rust + 四脚本 + `dist/` |
-| [`ohosInclude/`](../ohosInclude/) | Ohos KBA composite |
-| [ADR 0001](adr/0001-independent-rust-bitstream-android.md) / [0002](adr/0002-ios-ohos-wasm-decode.md) / [0003](adr/0003-decoder-parity-point-cloud-options.md) | 决策 |
+4. **ABI 混用**：0.4 Kotlin + 0.3 native → 未定义行为 / 符号缺失。
+5. **iOS**：未链 xcframework → 链接失败。
+6. **H5**：未 init wasm → `DracoException("… wasm not loaded")`。
+7. **encode + rawValues**：只填 `rawValues`、空 `values` → encode 失败或语义收窄；见上方 Encode 仅 float 说明。
+8. **旁路 0.4 进未迁移宿主**：`includeBuild` 本分支会与旧 `Draco.decode` 脸冲突；Holm 等消费方另单跟 API 后再抬依赖。
+9. **Android JNI 工厂**：`DecodedAttribute.fromNative` 须 `@JvmStatic`（库内已修）；自写 JNI 勿漏。

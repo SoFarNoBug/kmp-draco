@@ -11,11 +11,11 @@
 | `kmp-draco-native/` | Rust + `include/` + `build-*.sh` + `dist/` + testdata |
 | `kmp-draco-native/ohpm/` | 鸿蒙 ohpm 包 `@jlj/kmp-draco-native` |
 | `kmp-draco-native/npm/` | H5 npm 包 `@sofarnobug/kmp-draco-native` |
-| `KmpDracoNative.podspec` | CocoaPods（仓根） |
+| `KmpDracoNative.podspec` | CocoaPods（仓根；Trunk 只读 → 文档/git tag） |
 | `ohosInclude/` | Ohos KBA `includeBuild` 入口 |
 | `docs/` | guide + adr |
 
-本仓只做 Draco **bitstream → 分属性数组**。不要把 glTF 解析、GPU Present / Session 塞回本仓。
+本仓只做 Draco **bitstream ↔ 分属性数组**（含 encode）。不要把 glTF 解析、GPU Present / Session 塞回本仓。
 
 ## 本地构建 Native
 
@@ -25,7 +25,7 @@
 cd kmp-draco-native
 ./build-android.sh   # → kmp-draco/.../jniLibs/arm64-v8a/
 ./build-ios.sh       # → dist/ios/KmpDracoNative.xcframework
-./build-ohos.sh      # → dist/ohos/ + ohpm/src/main/  （需 OHOS_SDK_NATIVE）
+./build-ohos.sh      # → dist/ohos/ + ohpm/src/main/  （需 OpenHarmony native SDK）
 ./build-wasm.sh      # → dist/wasm/ + npm/  （需 wasm-bindgen-cli 与 Cargo.lock 同版）
 ```
 
@@ -35,26 +35,49 @@ cd kmp-draco-native
 |---|---|
 | Android | NDK、`cargo-ndk`、`aarch64-linux-android` |
 | iOS | Xcode、`aarch64-apple-ios` + `ios-sim` |
-| Ohos | OpenHarmony native SDK、`aarch64-unknown-linux-ohos` |
+| Ohos | OpenHarmony native SDK、`aarch64-unknown-linux-ohos`（脚本可解析 `~/Library/OpenHarmony/Sdk/*/native`） |
 | Wasm | `wasm32-unknown-unknown`、`wasm-bindgen` **0.2.130**（对齐 lock） |
+
+### Cargo 镜像（本机可选）
+
+若默认 crates 源（含部分高校镜像）403/超时，可在本机建 **未跟踪** 的 `kmp-draco-native/.cargo/config.toml`（已在根 `.gitignore`），例如指向 rsproxy / 官方源。该文件是**本机构建绕过**，勿当产品依赖提交。
+
+## 本地编译 Kotlin（按端）
+
+```bash
+# Android
+./gradlew :kmp-draco:compileDebugKotlinAndroid :kmp-draco:assembleDebug
+
+# iOS
+./gradlew :kmp-draco:compileKotlinIosArm64 :kmp-draco:compileKotlinIosSimulatorArm64
+
+# H5
+./gradlew :kmp-draco:compileKotlinJs
+
+# Ohos（KBA · ohosInclude composite）
+./gradlew -p ohosInclude :kmp-draco:compileKotlinOhosArm64
+```
 
 ## 测试
 
 ```bash
-cd kmp-draco-native && cargo test          # decode + C ABI tokyo
-./gradlew :kmp-draco:testDebugUnitTest    # commonTest（DecodedMesh 纯 Kotlin）
+cd kmp-draco-native && cargo test          # decode + encode roundtrip + C ABI
+./gradlew :kmp-draco:testDebugUnitTest    # commonTest
+./gradlew :kmp-draco:connectedDebugAndroidTest   # 需 arm64 设备（含 encode↔decode）
 ./gradlew :kmp-draco:compileKotlinIosArm64 :kmp-draco:compileKotlinJs
-./gradlew :kmp-draco:connectedDebugAndroidTest   # 需 arm64 设备
-
-# Wasm Node smoke（示例）
-cd kmp-draco-native/dist/wasm
-# 见 CHANGELOG / 开发机冒烟：tokyo points>0
+./gradlew -p ohosInclude :kmp-draco:compileKotlinOhosArm64
 ```
 
 ## 发布
 
-**渠道状态**见根 [CHANGELOG.md](CHANGELOG.md)。发版前先打 **同版本 git tag**（CocoaPods `s.source` 按 tag 拉仓）；xcframework / ohpm `src/main` / npm 产物须进 git。  
-**0.3.0**：四端 native 与坐标已抬齐；合 `main` + tag 后再推 Central / Pod / ohpm / npm。
+**渠道状态**见根 [CHANGELOG.md](CHANGELOG.md)。发版前：
+
+1. 四端 native（ABI 3）已重编并**入库**（jniLibs / xcframework / ohpm `src/main` / npm）
+2. 坐标已抬至目标版（`gradle.properties` `MAVEN_VERSION`、podspec、ohpm、npm）
+3. 合 `main` + 打 **同版本 git tag**（CocoaPods `s.source` 按 tag 拉仓）
+4. 再推 Central / ohpm / npm；CocoaPods Trunk **只读** → 仅 git tag
+
+**0.4.0**：实现与四端产物已齐；渠道推送以 CHANGELOG 表为准。
 
 ### Maven Central
 
@@ -64,7 +87,7 @@ cd kmp-draco-native/dist/wasm
 ```
 
 坐标：`io.github.sofarnobug:kmp-draco`。  
-**0.2.0 已发 Central**（repo1 可检索）。
+**0.2.0 / 0.3.0 已发 Central**。
 
 ### 鸿蒙 ohpm
 
@@ -74,20 +97,14 @@ cd kmp-draco-native/ohpm
 ```
 
 口令经 hideable 读取时，**整段 `send "pass\r"` 会因控制字符 `\p{Cc}` 被拒**；脚本用 `_publish.expect` **逐字符**喂入口令。  
-**0.2.0 已发**（审核通过；`ohpm install @jlj/kmp-draco-native@0.2.0`）。
+**0.2.0 已发**；**0.3.0** 已提交审核；**0.4.0** 待推。
 
 ### iOS CocoaPods
 
 - podspec：**仓根** `KmpDracoNative.podspec`
 - xcframework：`build-ios.sh` → 入库 `kmp-draco-native/dist/ios/`
 - iOS 部署下限 **15.0**；模拟器仅 arm64（排除 `x86_64`）
-- 发布：
-
-```bash
-pod trunk push KmpDracoNative.podspec --allow-warnings
-```
-
-**0.2.0 已上 trunk**。**CocoaPods Trunk 自 2026-12-02 起只读**，不再接受新 Podspec（含 0.3.0）；新版请用 git tag + 仓内 xcframework，或后续 SPM。
+- **CocoaPods Trunk 自 2026-12-02 起只读**，不再接受新 Podspec；**0.4.0 用 git tag + 仓内 xcframework**（或后续 SPM）
 
 ### H5 npm
 
@@ -98,22 +115,23 @@ npm publish --access public
 ```
 
 包名 `@sofarnobug/kmp-draco-native`（npm org=`sofarnobug`；ohpm 仍为 `@jlj/...`）。  
-**0.2.0 已发**（`npm view` → `latest: 0.2.0`）。
+**0.2.0 / 0.3.0 已发**；**0.4.0** 待推。
 
 ### GitHub Release（可选）
 
 tag 推送后可 `gh release create <ver>`；与 Maven / Pod 无硬依赖。  
-**[0.2.0 Release](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.2.0) 已建**。
+**[0.2.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.2.0)** · **[0.3.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.3.0)** 已建。
 
 ## 边界
 
 | 可以 | 不可以 |
 |---|---|
-| 扩平台 actual / 多 ABI | 解析 glTF；公开 encode |
-| 改进错误 / 体积 | 静默空网格 |
+| 扩平台 actual / 多 ABI；公开 encode（ADR 0004） | 解析 glTF / 做成加载器 |
+| 改进错误 / 体积；文档标明 encode float-only | 静默空网格 |
 | 上架三渠（新 changelog） | 无 ADR 换 C++ 内核 |
+| | 在 CHANGELOG 写「消费方同波已改」除非该仓已合入 |
 
 ## 下游旁路
 
-- 任意工程：`includeBuild` 本仓根（或已 `publishToMavenLocal`）
+- 任意工程：`includeBuild` 本仓根（或已 `publishToMavenLocal`）；宿主须已迁 0.4 API
 - Ohos：`includeBuild(…/ohosInclude)`（KBA 工具链）

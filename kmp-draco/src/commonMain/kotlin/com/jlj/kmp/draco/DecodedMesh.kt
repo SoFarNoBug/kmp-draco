@@ -1,5 +1,7 @@
 package com.jlj.kmp.draco
 
+import kotlin.jvm.JvmStatic
+
 /**
  * @CreateDate: 2026/11/18
  * @Author: jlj
@@ -29,9 +31,9 @@ class DecodedMesh(
     val positions: FloatArray
         get() {
             val a = named(AttrType.POSITION)
-                ?: throw DracoDecodeException("DecodedMesh missing POSITION")
+                ?: throw DracoException("DecodedMesh missing POSITION")
             if (a.values.isEmpty() && a.rawValues.isNotEmpty()) {
-                throw DracoDecodeException("POSITION is raw/integer; use rawValues or decode without skip")
+                throw DracoException("POSITION is raw/integer; use rawValues or decode without skip")
             }
             return a.values
         }
@@ -82,7 +84,8 @@ class DecodedAttribute(
     }
 
     companion object {
-        /** JNI / bridge factory（含 transform 字段打平）。 */
+        /** JNI / bridge factory（含 transform 字段打平）。须 `@JvmStatic`，否则 JNI FindClass 侧找不到。 */
+        @JvmStatic
         fun fromNative(
             uniqueId: Int,
             attrType: Int,
