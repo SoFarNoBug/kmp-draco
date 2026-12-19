@@ -26,7 +26,7 @@
 | 端 | Kotlin | Native | 接完标准 |
 |---|---|---|---|
 | **Android** | `kmp-draco` **0.4.0** | AAR 内 `jniLibs/arm64-v8a/*.so`（~1.4 MiB，含 encoder） | `Draco.mesh.decode` / `encode` OK |
-| **iOS** | 同上（iosArm64 / iosSimulatorArm64） | git tag `0.4.0` + `KmpDracoNative.xcframework`（Trunk 只读） | 链上后编解码 OK；开 **xcworkspace** |
+| **iOS** | 同上（iosArm64 / iosSimulatorArm64） | Pod `KmpDracoNative` → GitHub tag `0.4.0`（仓内 xcframework） | 链上后编解码 OK；开 **xcworkspace** |
 | **Ohos** | `ohosInclude` composite → ohosArm64 | ohpm `@jlj/kmp-draco-native@0.4.0` | load 后编解码 OK |
 | **H5** | js IR | npm `@sofarnobug/kmp-draco-native@0.4.0` | `__kmpDraco.decodeMesh` / `encodeMesh` OK |
 
@@ -41,14 +41,23 @@ dependencies {
 
 ### iOS
 
-CocoaPods Trunk 只读；用仓内 xcframework / git tag：
+iOS 要 **两件依赖**（缺一不可）：
+
+1. **Kotlin 脸**（与其它端相同）：`io.github.sofarnobug:kmp-draco:0.4.0`（Maven Central）
+2. **Native**：CocoaPods 指本仓 git tag（不要用 `pod search` / Trunk 上的旧版）
 
 ```ruby
-# 示例：指向本仓 tag 与 vendored xcframework（按你的 Podfile 布局调整）
 pod 'KmpDracoNative', :git => 'https://github.com/SoFarNoBug/kmp-draco.git', :tag => '0.4.0'
 ```
 
-必须用 `*.xcworkspace`。Kotlin framework 需能链到 vendored xcframework。
+```bash
+pod install
+```
+
+用 **`*.xcworkspace`** 打开工程（不要只开 `.xcodeproj`）。  
+这条 Pod 会带上仓内 `kmp-draco-native/dist/ios/KmpDracoNative.xcframework`；Kotlin framework 链接时必须能解析到它的 C 符号，否则链接失败。
+
+> 说明：CocoaPods 官方 Trunk 已不再收新版；**正确做法就是上面的 `:git` + `:tag`**，不是「搜 Pod 名安装」。SPM 尚未提供。
 
 ### 鸿蒙
 
