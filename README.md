@@ -1,31 +1,54 @@
 # kmp-draco
 
-**分属性数组 ↔ Draco 比特流（编解码）。**
+**一句话**：把 Draco 压缩过的几何数据，在手机 / 网页上**解成（或压回）顶点坐标、法线、UV 这类数组**。
 
-Kotlin Multiplatform 的 **Draco bitstream** 原语：业务侧同一套 Kotlin API，底层是 Rust [`draco-core`](https://crates.io/crates/draco-core)。  
-**不是** glTF / GLB 加载器，**不**产出 GPU buffer。
+你手里如果是「一坨 `.drc` / glTF 里 KHR_draco 抽出来的字节」，想变成 Kotlin 里能用的 `FloatArray`（再自己画、自己上传 GPU）——用本库。  
+**不是**「丢一个 `.glb` 就能出画面」的 3D 引擎或 glTF 加载器。
 
-你可以用它：
+## 典型场景（适用）
 
-- 把 `KHR_draco_mesh_compression` 的 bufferView 字节（或裸 `.drc`）**解**成 POSITION / NORMAL / UV / COLOR + indices
-- 把分属性数组 **编**回 `.drc`（mesh / point cloud / keyframe animation）
-- 在自己的网格管线里按 `uniqueId` 对齐 extension 属性映射
+| 场景 | 你怎么用 |
+|---|---|
+| App / 小游戏要显示 **Draco 压缩网格** | 先自己从 glTF/GLB 取出 Draco bufferView，再 `Draco.mesh.decode` → 得到 positions / indices / UV… |
+| 点云、关键帧动画也是 Draco 包的 | `Draco.pointCloud` / `Draco.animation` 编解码 |
+| 服务端或工具链要 **再压一版 `.drc`** | `Draco.mesh.encode`（或 PC / animation）把数组压回字节 |
+| KMP 四端同一套 API | Android / iOS / 鸿蒙 / H5，业务只写 Kotlin |
+
+## 不适合（请换别的库）
+
+| 需求 | 本库做不到 |
+|---|---|
+| 直接打开整包 `.glb` / `.gltf` | 要自己解析容器，或找 glTF 加载器 |
+| 一键渲染 / 上 GPU / Three.js 场景 | 只交 CPU 侧数组，Present 自己接 |
+| 当通用网格编辑 / CAD SDK | 只管 Draco 比特流 ↔ 分属性数组 |
+
+## 30 秒上手
+
+```kotlin
+implementation("io.github.sofarnobug:kmp-draco:0.4.0")
+
+val mesh = Draco.mesh.decode(dracoBytes)   // 压缩字节 → 数组
+val pos = mesh.positions
+val again = Draco.mesh.encode(mesh)      // 数组 → 压缩字节（可选）
+```
+
+各端还要带上对应 native（AAR 已含 Android so；iOS / Ohos / H5 见下方）。完整步骤 → [docs/guide.md](docs/guide.md)。
 
 | | |
 |---|---|
-| Maven | `io.github.sofarnobug:kmp-draco:**0.4.0**`（0.2 / 0.3 / **0.4** Central 已发） |
-| Native | Android `.so`（AAR）· iOS xcframework（Trunk 只读 → git tag `0.4.0`）· npm **0.4.0 已发** · ohpm **0.4.0 审核中**（ABI **3**） |
-| 语言 | Kotlin Multiplatform 脸 + Rust / `draco-core` |
-| License | Apache-2.0（对齐 `draco-core`） |
+| Maven | `io.github.sofarnobug:kmp-draco:**0.4.0**`（Central 已发） |
+| Native | Android AAR · iOS xcframework（git tag）· npm / ohpm **0.4.0**（ABI **3**） |
+| 实现 | Kotlin Multiplatform + Rust [`draco-core`](https://crates.io/crates/draco-core) |
+| License | Apache-2.0 |
 
-> **路人读本页。** 完整接入 / API 全表 → [docs/guide.md](docs/guide.md)。构建 / 发版 / 渠道 → [开发者文档](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md)。
+> 接入 / API → [guide](docs/guide.md)。构建发版 → [CONTRIBUTING](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md)。
 
 ---
 
 ## 为什么是独立仓？
 
-Draco 是**压缩几何格式**：输入是一段比特流，输出是 CPU 侧属性数组。把它和场景图解析、GPU Present 捆在同一库里会糊边界。  
-本仓只做一件事——**bitstream ↔ 分属性缓冲**；形态是独立仓 + Kotlin 脸 + Rust 内核。
+Draco 只是**压缩格式**：进是字节，出是 CPU 数组。和「解析整包 glTF」「画到屏幕」拆开，边界才清楚。  
+本仓只做 **bitstream ↔ 分属性缓冲**；形态是独立仓 + Kotlin 脸 + Rust 内核。
 
 ```text
 你的 KMP / App
@@ -43,6 +66,62 @@ kmp_draco_native（Rust + draco-core encoder/decoder）
 
 ---
 
+## 代码架构
+
+```mermaid
+flowchart TB
+  subgraph app [调用方]
+    App[KMP / App]
+  end
+
+  subgraph kotlinFace ["kmp-draco · Kotlin 脸"]
+    Draco["Draco.mesh / pointCloud / animation"]
+    Types["Decoded* · EncodeOptions · DracoException"]
+    Expect["DracoPlatform expect"]
+    Draco --> Types
+    Draco --> Expect
+  end
+
+  subgraph actuals [平台 actual]
+    And["androidMain · JNI"]
+    Ios["iosMain + nativeMain · cinterop"]
+    Ohos["ohosArm64Main · cinterop"]
+    Js["jsMain · window.__kmpDraco"]
+  end
+
+  subgraph rust ["kmp-draco-native · Rust"]
+    Bridge["android_jni / c_api / wasm_exports"]
+    Dec["decode.rs"]
+    Enc["encode.rs"]
+    Core["draco-core 2.6"]
+    Bridge --> Dec
+    Bridge --> Enc
+    Dec --> Core
+    Enc --> Core
+  end
+
+  App --> Draco
+  Expect --> And
+  Expect --> Ios
+  Expect --> Ohos
+  Expect --> Js
+  And --> Bridge
+  Ios --> Bridge
+  Ohos --> Bridge
+  Js --> Bridge
+```
+
+| 层 | 主要落点 |
+|---|---|
+| 公开 API | `Draco.kt` · `DecodedMesh` / `PointCloud` / `Animation` · `EncodeOptions` · `DracoException` |
+| 平台分流 | `DracoPlatform` expect → `androidMain` / `iosMain`+`nativeMain` / `ohosArm64Main` / `jsMain` |
+| Native 编解码 | `decode.rs` · `encode.rs`（encode 当前仅 float `values`） |
+| 桥 | `android_jni.rs` · `c_api.rs` + `kmp_draco_native.h`（ABI 3）· `wasm_exports.rs` |
+
+更细的源码集表 → [`kmp-draco/README.md`](kmp-draco/README.md)；Rust 职责 → [`kmp-draco-native/README.md`](kmp-draco-native/README.md)；仓库目录 → [CONTRIBUTING.md](CONTRIBUTING.md#仓库布局)。
+
+---
+
 ## 本库交到哪一步？
 
 | 场景 | 状态 | 说明 |
@@ -56,25 +135,9 @@ kmp_draco_native（Rust + draco-core encoder/decoder）
 
 ---
 
-## 最小接入
+## 各端怎么带 native
 
-```kotlin
-dependencies {
-    implementation("io.github.sofarnobug:kmp-draco:0.4.0")
-}
-```
-
-```kotlin
-val mesh = Draco.mesh.decode(dracoBytes)
-val pos = mesh.positions
-val cloud = Draco.pointCloud.decode(pcBytes)
-val again = Draco.mesh.encode(mesh)
-val anim = Draco.animation.decode(animBytes)
-```
-
-**0.3 → 0.4 迁移（BREAKING）**：删除顶层 `Draco.decode` / `decodePointCloud` 与 `DracoDecodeException`；改为 `Draco.mesh|pointCloud|animation` + `DracoException`。细节 → [docs/guide.md](docs/guide.md#从-03-迁移到-04)。
-
-**各端还须带 native**（步骤与避坑 → [docs/guide.md](docs/guide.md)）：
+示例代码见上方「30 秒上手」。**只加 Maven、不带 native → 跑不起来。**
 
 | 端 | 怎么带 |
 |---|---|
@@ -83,7 +146,9 @@ val anim = Draco.animation.decode(animBytes)
 | Ohos | `ohpm install @jlj/kmp-draco-native@0.4.0` |
 | H5 | `npm i @sofarnobug/kmp-draco-native@0.4.0`（或拷贝 js + wasm + glue） |
 
-旁路开发：Gradle `includeBuild` 本仓；Ohos 用 [`ohosInclude/`](ohosInclude/)。**勿**在未迁移旧 API 的宿主上默认 `includeBuild` 0.4 分支。
+旁路：`includeBuild` 本仓；Ohos 用 [`ohosInclude/`](ohosInclude/)。未迁 0.4 API 的宿主勿默认 `includeBuild` 本分支。
+
+**0.3 → 0.4（BREAKING）**：删顶层 `Draco.decode` / `decodePointCloud` 与 `DracoDecodeException` → `Draco.mesh|pointCloud|animation` + `DracoException`。→ [迁移表](docs/guide.md#从-03-迁移到-04)。
 
 ---
 

@@ -27,10 +27,12 @@
 
 | Source set | 桥 |
 |---|---|
-| `androidMain` | JNI + jniLibs（`fromNative` 须 `@JvmStatic`） |
-| `iosMain` + `nativeMain` | cinterop C ABI |
+| `commonMain` | `Draco` / 结果类型 / Options；`DracoPlatform` expect |
+| `androidMain` | JNI + jniLibs（`DecodedAttribute.fromNative` 须 `@JvmStatic`） |
+| `iosMain` + `nativeMain` | cinterop C ABI → `NativeDracoDecode` / `NativeDracoEncode` |
 | `ohosArm64Main`（`build.ohos.gradle.kts` / `ohosInclude`） | 同上 |
-| `jsMain` | `window.__kmpDraco` |
+| `jsMain` | `window.__kmpDraco`（wasm glue） |
 
+总览图 → 根 [README · 代码架构](../README.md#代码架构)。  
 Native 产物与改 Rust 后的脚本 → [`../kmp-draco-native`](../kmp-draco-native/)。API 全表与避坑 → [docs/guide.md](../docs/guide.md)。  
 渠道状态（Central / Pod / ohpm / npm）→ 根 [CHANGELOG.md](../CHANGELOG.md)。
