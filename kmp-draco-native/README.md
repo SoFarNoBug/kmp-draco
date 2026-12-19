@@ -6,11 +6,14 @@ Crate：`kmp_draco_native`（`cdylib` + `rlib` + `staticlib`）
 ## 职责
 
 - mesh / point cloud / keyframe animation：**decode + encode**
+- 内核路径：`decode.rs` · `encode.rs` → `draco-core`
 - Android：`android_jni.rs`
 - iOS / Ohos：`c_api.rs` + [`include/kmp_draco_native.h`](include/kmp_draco_native.h)（**ABI 3**）
 - H5：`wasm_exports.rs`（wasm-bindgen）
-- Encode 路径：`encode.rs`（属性写入当前仅 float `values`）
+- Encode 路径：属性写入当前仅 float `values`
 - **不**懂 glTF；**不**产出 GPU 资源
+
+总览图 → 根 [README · 代码架构](../README.md#代码架构)。
 
 ## 构建
 
