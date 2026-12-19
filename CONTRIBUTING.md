@@ -77,7 +77,7 @@ cd kmp-draco-native && cargo test          # decode + encode roundtrip + C ABI
 3. 合 `main` + 打 **同版本 git tag**（CocoaPods `s.source` 按 tag 拉仓）
 4. 再推 Central / ohpm / npm；CocoaPods Trunk **只读** → 仅 git tag
 
-**0.4.0**：实现与四端产物已齐；渠道推送以 CHANGELOG 表为准。
+**0.4.0**：tag / Central / npm / GitHub Release 已发；ohpm 审核中；CocoaPods Trunk 只读 → git tag。
 
 ### Maven Central
 
@@ -87,7 +87,7 @@ cd kmp-draco-native && cargo test          # decode + encode roundtrip + C ABI
 ```
 
 坐标：`io.github.sofarnobug:kmp-draco`。  
-**0.2.0 / 0.3.0 已发 Central**。
+**0.2.0 / 0.3.0 / 0.4.0 已发 Central**。
 
 ### 鸿蒙 ohpm
 
@@ -97,7 +97,7 @@ cd kmp-draco-native/ohpm
 ```
 
 口令经 hideable 读取时，**整段 `send "pass\r"` 会因控制字符 `\p{Cc}` 被拒**；脚本用 `_publish.expect` **逐字符**喂入口令。  
-**0.2.0 已发**；**0.3.0** 已提交审核；**0.4.0** 待推。
+**0.2.0 已发**；**0.3.0 / 0.4.0** 已提交审核。
 
 ### iOS CocoaPods
 
@@ -115,12 +115,12 @@ npm publish --access public
 ```
 
 包名 `@sofarnobug/kmp-draco-native`（npm org=`sofarnobug`；ohpm 仍为 `@jlj/...`）。  
-**0.2.0 / 0.3.0 已发**；**0.4.0** 待推。
+**0.2.0 / 0.3.0 / 0.4.0 已发**。
 
 ### GitHub Release（可选）
 
 tag 推送后可 `gh release create <ver>`；与 Maven / Pod 无硬依赖。  
-**[0.2.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.2.0)** · **[0.3.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.3.0)** 已建。
+**[0.2.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.2.0)** · **[0.3.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.3.0)** · **[0.4.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.4.0)** 已建。
 
 ## 边界
 

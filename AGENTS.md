@@ -4,7 +4,7 @@
 
 - 产品：**kmp-draco**（Draco **bitstream** 编解码；Kotlin + Rust `draco-core`）
 - 身份：**ADR 0001**（独立仓）· **0002**（四端 bridge）· **0003**（decoder 半边 · 入口形态已被 0004 取代）· **0004**（公开 encode + 命名空间 API · **0.4 / ABI 3**）
-- Maven：`io.github.sofarnobug:kmp-draco`（**0.2.0 / 0.3.0** Central 已发；**0.4.0** 坐标已抬，渠道见 CHANGELOG）；包 `com.jlj.kmp.draco`
+- Maven：`io.github.sofarnobug:kmp-draco`（**0.2.0 / 0.3.0 / 0.4.0** Central 已发）；包 `com.jlj.kmp.draco`
 - Native：CocoaPods `KmpDracoNative`（Trunk 只读 → git tag）· ohpm `@jlj/kmp-draco-native` · npm `@sofarnobug/kmp-draco-native`
 - 桥：Android JNI · iOS/Ohos C ABI · H5 wasm-bindgen（ABI **3**）
 - 渠道 SoT：[CHANGELOG.md](CHANGELOG.md)；发版：[CONTRIBUTING.md](CONTRIBUTING.md)

@@ -18,11 +18,11 @@
 | 渠道 | 坐标 / 包 | 状态 |
 |------|-----------|------|
 | mavenLocal | `io.github.sofarnobug:kmp-draco:0.4.0` | **可用**（`./publish-maven.sh local`） |
-| Maven Central | 同上 | 待合 main + tag 后推 |
-| CocoaPods | `KmpDracoNative` `0.4.0` | Trunk 只读 → **git tag** + 仓内 xcframework |
-| ohpm | `@jlj/kmp-draco-native@0.4.0` | 产物齐，待推 |
-| npm | `@sofarnobug/kmp-draco-native@0.4.0` | 产物齐，待推 |
-| GitHub Release | tag `0.4.0` | 待建 |
+| Maven Central | 同上 | **已发**（2026-12-19） |
+| CocoaPods | `KmpDracoNative` `0.4.0` | **Trunk 只读** → git tag `0.4.0` + 仓内 xcframework |
+| ohpm | `@jlj/kmp-draco-native@0.4.0` | **已提交审核** |
+| npm | `@sofarnobug/kmp-draco-native@0.4.0` | **已发** |
+| GitHub Release | [0.4.0](https://github.com/SoFarNoBug/kmp-draco/releases/tag/0.4.0) | **已建** |
 
 ## 0.3.0 — 2026-12-18
 

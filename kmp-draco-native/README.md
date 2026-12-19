@@ -39,9 +39,9 @@ cargo test   # tokyo + tiny_pc + encode roundtrip + C ABI
 
 | 渠 | 坐标 | 说明 |
 |---|---|---|
-| CocoaPods | `KmpDracoNative` | Trunk 只读 → **git tag** + 仓内 xcframework |
-| ohpm | `@jlj/kmp-draco-native` | **0.4.0** 待推；产物在 `ohpm/src/main` |
-| npm | `@sofarnobug/kmp-draco-native` | **0.4.0** 待推；产物在 `npm/` |
+| CocoaPods | `KmpDracoNative` | Trunk 只读 → **git tag `0.4.0`** + 仓内 xcframework |
+| ohpm | `@jlj/kmp-draco-native@0.4.0` | **已提交审核** |
+| npm | `@sofarnobug/kmp-draco-native@0.4.0` | **已发** |
 
 版本与渠道总表 → 仓根 [CHANGELOG.md](../CHANGELOG.md)；发版步骤 → [CONTRIBUTING.md](../CONTRIBUTING.md)。
 

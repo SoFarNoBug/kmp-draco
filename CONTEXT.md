@@ -60,7 +60,7 @@ _Avoid_：强制 Android 改走 C；把 Present/Session 塞进本库；ABI 2 的
 
 ## 当前状态
 
-- **0.4.0（实现完成 · 待渠道上架）**：公开 encode + 动画 + `Draco.mesh|pointCloud|animation`；`EncodeOptions` / `DecodedAnimation` / `DracoException`；C/JNI/wasm **ABI 3**；四端 native 已重编；Android instrumented encode↔decode 已过。渠道状态 → [CHANGELOG.md](CHANGELOG.md)。消费方（含 Holm）**另单**迁移，不绑本仓发版。
+- **已发 0.4.0**（tag `0.4.0`）：公开 encode + 动画 + `Draco.mesh|pointCloud|animation`；`EncodeOptions` / `DecodedAnimation` / `DracoException`；C/JNI/wasm **ABI 3**；Central / npm 已发；ohpm 审核中；CocoaPods Trunk 只读。消费方（含 Holm）**另单**迁移。
 - **已发 0.3.0**（tag `0.3.0`）：点云 decode + `DecodeOptions` + metadata；C ABI 2；Central / npm 已发；ohpm 已提交；CocoaPods Trunk 只读
 - **已发 0.2.0**（2026-11-20）：M0+M1 mesh decode + 远端分发
-- 发版步骤 → [CONTRIBUTING.md](CONTRIBUTING.md)
+- 渠道 SoT → [CHANGELOG.md](CHANGELOG.md)；发版步骤 → [CONTRIBUTING.md](CONTRIBUTING.md)

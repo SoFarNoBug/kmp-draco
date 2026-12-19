@@ -13,8 +13,8 @@ Kotlin Multiplatform 的 **Draco bitstream** 原语：业务侧同一套 Kotlin 
 
 | | |
 |---|---|
-| Maven | `io.github.sofarnobug:kmp-draco:**0.4.0**`（0.2 / 0.3 Central 已发；0.4 见 [CHANGELOG](CHANGELOG.md) 渠道表） |
-| Native | Android `.so`（AAR）· iOS xcframework（Trunk 只读 → git tag）· ohpm / npm **0.4.0**（ABI **3**） |
+| Maven | `io.github.sofarnobug:kmp-draco:**0.4.0**`（0.2 / 0.3 / **0.4** Central 已发） |
+| Native | Android `.so`（AAR）· iOS xcframework（Trunk 只读 → git tag `0.4.0`）· npm **0.4.0 已发** · ohpm **0.4.0 审核中**（ABI **3**） |
 | 语言 | Kotlin Multiplatform 脸 + Rust / `draco-core` |
 | License | Apache-2.0（对齐 `draco-core`） |
 
@@ -51,7 +51,7 @@ kmp_draco_native（Rust + draco-core encoder/decoder）
 | `DecodeOptions` / `EncodeOptions` / metadata | **0.4.0** | 共用 options；默认 float decode；encode 仅 float `values` |
 | `KHR_draco` uniqueId 属性查找 | **已有** | `attributeByUniqueId` |
 | Android / iOS / Ohos / H5 | **ABI 3 native** | 0.4 Kotlin **不可**配 ABI 2 旧产物 |
-| 渠道（Central / ohpm / npm / git tag） | 见 CHANGELOG | CocoaPods Trunk 只读 |
+| 渠道（Central / ohpm / npm / git tag） | **0.4.0：Central / npm 已发 · ohpm 审核中 · Pod Trunk 只读** | 见 [CHANGELOG](CHANGELOG.md) |
 | 交错 VBO / 解析 glTF | **非目标** | ADR 0001 / 0004 |
 
 ---
@@ -61,7 +61,6 @@ kmp_draco_native（Rust + draco-core encoder/decoder）
 ```kotlin
 dependencies {
     implementation("io.github.sofarnobug:kmp-draco:0.4.0")
-    // Central 未到前：mavenLocal() 或 includeBuild("../kmp-draco")
 }
 ```
 
